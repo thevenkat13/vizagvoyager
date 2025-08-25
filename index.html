@@ -1,0 +1,1430 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vizag Voyager - The Jewel of the East Coast</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Lato:wght@400;700&display=swap" rel="stylesheet">
+    
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+
+    <style>
+        /* --- AESTHETIC DESIGN OVERHAUL --- */
+        
+        :root {
+            --background-light: #fdfaf6;
+            --text-light: #4a4a4a;
+            --heading-light: #1e1e1e;
+            --card-light: #ffffff;
+            --border-light: #e0dccc;
+            --accent: #c09a5a;
+            --accent-hover: #a88448;
+
+            --background-dark: #1a1a1a;
+            --text-dark: #c5c5c5;
+            --heading-dark: #f0f0f0;
+            --card-dark: #242424;
+            --border-dark: #3a3a3a;
+        }
+
+        body {
+            font-family: 'Lato', sans-serif;
+            background-color: var(--background-light);
+            color: var(--text-light);
+            transition: background-color 0.4s, color 0.4s;
+        }
+        
+        h1, h2, h3, h4, .font-heading {
+            font-family: 'Playfair Display', serif;
+        }
+
+        .dark body {
+            background-color: var(--background-dark);
+            color: var(--text-dark);
+        }
+
+        /* Component Styling */
+        .dark .bg-white, .dark .bg-slate-50, .dark .bg-slate-100, .dark .bg-gray-50 { background-color: var(--card-dark); }
+        .dark .text-slate-800 { color: var(--heading-dark); }
+        .dark .text-slate-700, .dark .text-slate-600 { color: var(--text-dark); }
+        .dark .border, .dark .border-gray-200 { border-color: var(--border-dark); }
+        .dark summary::marker { color: var(--text-dark); }
+        .dark .shadow-lg { box-shadow: 0 10px 20px -5px rgba(0, 0, 0, 0.4); }
+
+        /* Header */
+        #header {
+            background-color: rgba(253, 250, 246, 0.8); /* var(--background-light) with opacity */
+            border-bottom: 1px solid var(--border-light);
+        }
+        .dark #header {
+            background-color: rgba(26, 26, 26, 0.8); /* var(--background-dark) with opacity */
+            border-bottom: 1px solid var(--border-dark);
+        }
+
+        /* Hero Section Video Overlay & Text Animation */
+        .video-overlay {
+            background: linear-gradient(to top, rgba(0,0,0,0.7) 0%, rgba(0,0,0,0.2) 60%, rgba(0,0,0,0.7) 100%);
+        }
+        .typed-cursor {
+            opacity: 1;
+            animation: blink 0.7s infinite;
+        }
+        @keyframes blink {
+            0% { opacity: 1; }
+            50% { opacity: 0; }
+            100% { opacity: 1; }
+        }
+
+        /* Section Dividers */
+        .section-divider {
+            position: relative;
+            background-color: var(--background-light);
+        }
+        .dark .section-divider {
+            background-color: var(--background-dark);
+        }
+        .custom-shape-divider-top-1662984918 {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            overflow: hidden;
+            line-height: 0;
+        }
+        .custom-shape-divider-top-1662984918 svg {
+            position: relative;
+            display: block;
+            width: calc(100% + 1.3px);
+            height: 80px;
+        }
+        .custom-shape-divider-top-1662984918 .shape-fill {
+            fill: #FFFFFF; /* Matches bg-white */
+        }
+        .dark .custom-shape-divider-top-1662984918 .shape-fill {
+             fill: var(--card-dark);
+        }
+
+
+        /* Animations */
+        .fade-in-section {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.8s ease-out, transform 0.8s ease-out;
+        }
+        .fade-in-section.is-visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        /* Modals */
+        .modal-backdrop { transition: opacity 0.3s ease; }
+        .modal-content { transition: transform 0.3s ease, opacity 0.3s ease; }
+        
+        /* Tabs */
+        .tab-btn {
+            position: relative;
+            color: var(--text-light);
+            padding-bottom: 8px;
+        }
+        .dark .tab-btn { color: var(--text-dark); }
+        .tab-btn::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 2px;
+            background-color: var(--accent);
+            transition: width 0.3s ease;
+        }
+        .tab-btn.active {
+            color: var(--heading-light);
+        }
+        .dark .tab-btn.active {
+            color: var(--heading-dark);
+        }
+        .tab-btn.active::after {
+            width: 100%;
+        }
+        
+        /* Map Styles */
+        #trip-planner-map {
+            height: 600px;
+            border-radius: 0.5rem;
+            border: 1px solid var(--border-light);
+        }
+        .dark #trip-planner-map { border-color: var(--border-dark); }
+        .dark .leaflet-tile { filter: brightness(0.6) invert(1) contrast(3) hue-rotate(200deg) saturate(0.3) brightness(0.7); }
+        
+        /* Card Gradients */
+        .card-image-container::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 60%;
+            background: linear-gradient(to top, rgba(0,0,0,0.7), transparent);
+            border-radius: 0.75rem; /* Match card border radius */
+        }
+        .card-title {
+            position: absolute;
+            bottom: 1.25rem;
+            left: 1.25rem;
+            color: white;
+            z-index: 10;
+        }
+        
+        /* Carousel Animation */
+         @keyframes scroll {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(calc(-25rem * 6)); } /* 6 items * (24rem width + 1rem gap) */
+        }
+        .scrolling-wrapper {
+            animation: scroll 40s linear infinite;
+        }
+
+
+        /* Print Styles */
+        @media print {
+            body * { visibility: hidden; }
+            #itinerary-output-printable, #itinerary-output-printable * { visibility: visible; }
+            #itinerary-output-printable { position: absolute; left: 0; top: 0; width: 100%; }
+        }
+    </style>
+</head>
+<body class="text-slate-700">
+
+    <header id="header" class="backdrop-blur-lg sticky top-0 z-50 transition-all duration-300">
+        <div class="container mx-auto px-6 py-4 flex justify-between items-center">
+            <a href="#" class="text-2xl font-heading text-slate-800 flex items-center gap-3">
+<img src="https://i.ibb.co/LzC5hjGs/Gemini-Generated-Image-hcq10xhcq10xhcq1.png" alt="Vizag Voyager logo" class="h-16 w-auto rounded-full">              <span class="tracking-wide">Vizag Voyager</span>
+            </a>
+            <div class="hidden md:flex items-center gap-6">
+                <div class="relative">
+                    <input type="search" id="search-bar" placeholder="Search places..." class="border rounded-full py-1.5 px-4 pl-10 w-48 focus:outline-none focus:ring-2 focus:ring-[--accent] bg-transparent dark:bg-zinc-800 dark:border-zinc-700" data-lang-key="search_placeholder">
+                    <i data-lucide="search" class="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400"></i>
+                </div>
+                <nav class="flex space-x-6">
+                    <a href="#places" class="text-slate-600 hover:text-[--accent] transition font-medium" data-lang-key="nav_places">Places</a>
+                    <a href="#restaurants" class="text-slate-600 hover:text-[--accent] transition font-medium" data-lang-key="nav_dining">Dining</a>
+                    <a href="#gallery" class="text-slate-600 hover:text-[--accent] transition font-medium" data-lang-key="nav_gallery">Gallery</a>
+                    <a href="#planner" class="text-slate-600 hover:text-[--accent] transition font-medium" data-lang-key="nav_itinerary">Trip Planner</a>
+                </nav>
+                <div id="live-clock" class="font-semibold text-slate-600 text-sm w-12 text-center"></div>
+                <button id="theme-toggle" class="text-slate-600 hover:text-[--accent]"><i data-lucide="moon"></i></button>
+                <button id="lang-toggle" class="font-semibold text-slate-600 hover:text-[--accent] transition">తెలుగు</button>
+            </div>
+            <button id="mobile-menu-button" class="md:hidden">
+                <i data-lucide="menu"></i>
+            </button>
+        </div>
+        <div id="mobile-menu" class="hidden md:hidden px-6 pb-4">
+             </div>
+    </header>
+
+    <main>
+        <section class="h-screen flex items-center justify-center text-white text-center relative overflow-hidden">
+            <video autoplay loop muted playsinline class="absolute top-0 left-0 w-full h-full object-cover z-0">
+                <source src="Untitled video - Made with Clipchamp (2).mp4" type="video/mp4">
+                Your browser does not support the video tag.
+            </video>
+            
+            <div class="absolute top-0 left-0 w-full h-full video-overlay z-10"></div>
+
+            <div class="container mx-auto px-6 z-20 relative">
+                <h1 class="text-4xl md:text-7xl font-heading mb-4 leading-tight drop-shadow-lg" data-lang-key="hero_title">Discover Visakhapatnam</h1>
+                <p class="text-lg md:text-2xl font-light mb-8 max-w-3xl mx-auto drop-shadow-md">
+                    <span id="animated-tagline" class="font-semibold"></span>
+                </p>
+                <a href="#places" class="bg-[--accent] hover:bg-[--accent-hover] text-white font-bold py-3 px-10 rounded-full transition duration-300 text-lg shadow-lg" data-lang-key="explore_now">
+                    Explore Now
+                </a>
+            </div>
+            
+            <div id="weather-widget" class="absolute bottom-5 right-5 bg-black/20 backdrop-blur-md p-4 rounded-lg text-left cursor-pointer z-20">
+                <p class="font-bold" data-lang-key="weather_loading">Loading weather...</p>
+            </div>
+        </section>
+
+
+        <section id="places" class="py-24">
+            <div class="container mx-auto px-6 fade-in-section">
+                <h2 class="text-4xl md:text-5xl font-heading text-slate-800 text-center mb-6" data-lang-key="places_title">Must-Visit Tourist Places</h2>
+                <div id="tabs-container" class="flex flex-wrap justify-center gap-8 mb-12"></div>
+                <div id="places-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8"></div>
+            </div>
+        </section>
+        
+        <div class="section-divider">
+            <div class="custom-shape-divider-top-1662984918">
+                <svg data-name="Layer 1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 120" preserveAspectRatio="none">
+                    <path d="M1200 120L0 16.48 0 0 1200 0 1200 120z" class="shape-fill"></path>
+                </svg>
+            </div>
+        </div>
+        <section id="temples" class="py-24 bg-white">
+            <div class="container mx-auto px-6 fade-in-section">
+                <h2 class="text-4xl md:text-5xl font-heading text-slate-800 text-center mb-12" data-lang-key="temples_title">Sacred Temples of Vizag</h2>
+                <div id="temples-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"></div>
+            </div>
+        </section>
+
+        <section id="restaurants" class="py-24">
+            <div class="container mx-auto px-6 fade-in-section">
+                <h2 class="text-4xl md:text-5xl font-heading text-slate-800 text-center mb-16" data-lang-key="restaurants_title">A Culinary Journey</h2>
+                <div id="restaurants-container" class="space-y-16"></div>
+            </div>
+        </section>
+        
+         <div class="section-divider">
+            <div class="custom-shape-divider-top-1662984918">
+                <svg data-name="Layer 1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 120" preserveAspectRatio="none">
+                    <path d="M1200 120L0 16.48 0 0 1200 0 1200 120z" class="shape-fill"></path>
+                </svg>
+            </div>
+        </div>
+        <section id="shopping" class="py-24 bg-white">
+            <div class="container mx-auto px-6 fade-in-section">
+                <h2 class="text-4xl md:text-5xl font-heading text-slate-800 text-center mb-12" data-lang-key="shopping_title">Top Shopping Destinations</h2>
+                <div id="shopping-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"></div>
+            </div>
+        </section>
+        
+        <section id="hangouts" class="py-24">
+            <div class="container mx-auto px-6 fade-in-section">
+                <h2 class="text-4xl md:text-5xl font-heading text-slate-800 text-center mb-12" data-lang-key="hangouts_title">Youth Hangout Spots</h2>
+                <div id="hangouts-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"></div>
+            </div>
+        </section>
+        
+        <div class="section-divider">
+            <div class="custom-shape-divider-top-1662984918">
+                <svg data-name="Layer 1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 120" preserveAspectRatio="none">
+                    <path d="M1200 120L0 16.48 0 0 1200 0 1200 120z" class="shape-fill"></path>
+                </svg>
+            </div>
+        </div>
+        <section id="theatres" class="py-24 bg-white">
+            <div class="container mx-auto px-6 fade-in-section">
+                <h2 class="text-4xl md:text-5xl font-heading text-slate-800 text-center mb-12" data-lang-key="theatres_title">Top Theatres in Vizag</h2>
+                <div id="theatres-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+            </div>
+        </section>
+<section id="gallery" class="py-24">
+            <div class="container mx-auto px-6 fade-in-section">
+                <h2 class="text-4xl md:text-5xl font-heading text-slate-800 text-center mb-12" data-lang-key="gallery_title">Vizag in Pictures</h2>
+                <div class="w-full overflow-hidden carousel-container">
+                    <div id="gallery-grid" class="flex space-x-4 scrolling-wrapper">
+                        <!-- Original 6 Images -->
+                        <div class="gallery-item bg-slate-200 rounded-lg overflow-hidden cursor-pointer group relative w-96 h-64 flex-shrink-0">
+                            <img src="https://i.ibb.co/39MsdBsF/360-F-239935178-a-TTQ73-CQO8rd0-IYpqt-AGxbfpgg-MOi-NI8.jpg" alt="Vizag Gallery Image 1" class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-110">
+                            <div class="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                        </div>
+                        <div class="gallery-item bg-slate-200 rounded-lg overflow-hidden cursor-pointer group relative w-96 h-64 flex-shrink-0">
+                            <img src="https://i.ibb.co/Z6sdhYPG/1588417698-kailasgiri-1.jpg" alt="Vizag Gallery Image 2" class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-110">
+                            <div class="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                        </div>
+                        <div class="gallery-item bg-slate-200 rounded-lg overflow-hidden cursor-pointer group relative w-96 h-64 flex-shrink-0">
+                            <img src="https://i.ibb.co/QFD9q78B/aa44a43713284e61306cd74a048f7e88.jpg" alt="Vizag Gallery Image 3" class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-110">
+                            <div class="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                        </div>
+                        <div class="gallery-item bg-slate-200 rounded-lg overflow-hidden cursor-pointer group relative w-96 h-64 flex-shrink-0">
+                            <img src="https://i.ibb.co/Zp29ytFV/c844dc8a778947e24db06f7c75d43dd6.jpg" alt="Vizag Gallery Image 4" class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-110">
+                            <div class="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                        </div>
+                        <div class="gallery-item bg-slate-200 rounded-lg overflow-hidden cursor-pointer group relative w-96 h-64 flex-shrink-0">
+                            <img src="https://i.ibb.co/jkvRMnf2/dhana-raj-Ye-Fvg-UVTCHU-unsplash.jpg" alt="Vizag Gallery Image 5" class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-110">
+                            <div class="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                        </div>
+                        <div class="gallery-item bg-slate-200 rounded-lg overflow-hidden cursor-pointer group relative w-96 h-64 flex-shrink-0">
+                            <img src="https://i.ibb.co/p6GQmf3p/patrick-hendry-Se-OCUSa8-OII-unsplash.jpg" alt="Vizag Gallery Image 6" class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-110">
+                            <div class="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                        </div>
+                        
+                        <!-- Duplicated 6 Images for seamless loop -->
+                        <div class="gallery-item bg-slate-200 rounded-lg overflow-hidden cursor-pointer group relative w-96 h-64 flex-shrink-0">
+                            <img src="https://i.ibb.co/39MsdBsF/360-F-239935178-a-TTQ73-CQO8rd0-IYpqt-AGxbfpgg-MOi-NI8.jpg" alt="Vizag Gallery Image 1" class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-110">
+                            <div class="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                        </div>
+                        <div class="gallery-item bg-slate-200 rounded-lg overflow-hidden cursor-pointer group relative w-96 h-64 flex-shrink-0">
+                            <img src="https://i.ibb.co/Z6sdhYPG/1588417698-kailasgiri-1.jpg" alt="Vizag Gallery Image 2" class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-110">
+                            <div class="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                        </div>
+                        <div class="gallery-item bg-slate-200 rounded-lg overflow-hidden cursor-pointer group relative w-96 h-64 flex-shrink-0">
+                            <img src="https://i.ibb.co/QFD9q78B/aa44a43713284e61306cd74a048f7e88.jpg" alt="Vizag Gallery Image 3" class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-110">
+                            <div class="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                        </div>
+                        <div class="gallery-item bg-slate-200 rounded-lg overflow-hidden cursor-pointer group relative w-96 h-64 flex-shrink-0">
+                            <img src="https://i.ibb.co/Zp29ytFV/c844dc8a778947e24db06f7c75d43dd6.jpg" alt="Vizag Gallery Image 4" class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-110">
+                            <div class="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                        </div>
+                        <div class="gallery-item bg-slate-200 rounded-lg overflow-hidden cursor-pointer group relative w-96 h-64 flex-shrink-0">
+                            <img src="https://i.ibb.co/jkvRMnf2/dhana-raj-Ye-Fvg-UVTCHU-unsplash.jpg" alt="Vizag Gallery Image 5" class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-110">
+                            <div class="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                        </div>
+                        <div class="gallery-item bg-slate-200 rounded-lg overflow-hidden cursor-pointer group relative w-96 h-64 flex-shrink-0">
+                            <img src="https://i.ibb.co/p6GQmf3p/patrick-hendry-Se-OCUSa8-OII-unsplash.jpg" alt="Vizag Gallery Image 6" class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-110">
+                            <div class="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="planner" class="py-24">
+            <div class="container mx-auto px-6 fade-in-section">
+                <h2 class="text-4xl md:text-5xl font-heading text-slate-800 text-center mb-12" data-lang-key="planner_title">Create Your Perfect Plan</h2>
+                <div class="max-w-3xl mx-auto bg-white p-8 md:p-12 rounded-xl shadow-lg border border-[--border-light]">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-8">
+                        <div>
+                            <label for="trip-duration" class="block font-semibold mb-2" data-lang-key="planner_days_label">How many days?</label>
+                            <select id="trip-duration" class="w-full p-3 border rounded-md focus:ring-2 focus:ring-[--accent] focus:outline-none transition dark:bg-zinc-800 dark:border-zinc-700">
+                                <option value="1" data-lang-key="planner_day_1">1 Day</option>
+                                <option value="2" selected data-lang-key="planner_day_2">2 Days</option>
+                                <option value="3" data-lang-key="planner_day_3">3 Days</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block font-semibold mb-2" data-lang-key="planner_interests_label">What are your interests?</label>
+                            <div class="flex flex-wrap gap-x-6 gap-y-2">
+                                <label class="flex items-center"><input type="checkbox" value="Beaches" class="mr-2 accent-[--accent]" checked> <span data-lang-key="interest_beaches">Beaches</span></label>
+                                <label class="flex items-center"><input type="checkbox" value="History" class="mr-2 accent-[--accent]" checked> <span data-lang-key="interest_history">History</span></label>
+                                <label class="flex items-center"><input type="checkbox" value="Nature" class="mr-2 accent-[--accent]"> <span data-lang-key="interest_nature">Nature</span></label>
+                            </div>
+                        </div>
+                    </div>
+                    <button id="generate-itinerary-btn" class="w-full bg-[--accent] hover:bg-[--accent-hover] text-white font-bold py-3 px-6 rounded-lg transition shadow-md" data-lang-key="generate_plan_btn">Generate Plan</button>
+                </div>
+                <div id="itinerary-output" class="mt-10 max-w-4xl mx-auto bg-white p-8 rounded-xl shadow-lg hidden border border-[--border-light]"></div>
+            </div>
+        </section>
+        
+        <div class="section-divider">
+            <div class="custom-shape-divider-top-1662984918">
+                <svg data-name="Layer 1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 120" preserveAspectRatio="none">
+                    <path d="M1200 120L0 16.48 0 0 1200 0 1200 120z" class="shape-fill"></path>
+                </svg>
+            </div>
+        </div>
+        <section id="budget-calculator" class="py-24 bg-white">
+            <div class="container mx-auto px-6 fade-in-section">
+                <h2 class="text-4xl md:text-5xl font-heading text-slate-800 text-center mb-12" data-lang-key="budget_title">Trip Budget Calculator</h2>
+                <div class="max-w-3xl mx-auto bg-slate-50 p-8 rounded-xl shadow-lg border border-[--border-light]">
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+                        <div>
+                            <label for="budget-days" class="block font-semibold mb-2" data-lang-key="budget_days_label">Number of Days</label>
+                            <input type="number" id="budget-days" value="3" min="1" class="w-full p-2 border rounded-md focus:ring-2 focus:ring-[--accent] focus:outline-none transition dark:bg-zinc-800 dark:border-zinc-700">
+                        </div>
+                        <div>
+                            <label for="budget-people" class="block font-semibold mb-2" data-lang-key="budget_people_label">Number of People</label>
+                            <input type="number" id="budget-people" value="2" min="1" class="w-full p-2 border rounded-md focus:ring-2 focus:ring-[--accent] focus:outline-none transition dark:bg-zinc-800 dark:border-zinc-700">
+                        </div>
+                        <div>
+                            <label for="travel-style" class="block font-semibold mb-2" data-lang-key="budget_style_label">Travel Style</label>
+                            <select id="travel-style" class="w-full p-2 border rounded-md focus:ring-2 focus:ring-[--accent] focus:outline-none transition dark:bg-zinc-800 dark:border-zinc-700">
+                                <option value="budget" data-lang-key="style_budget">Budget</option>
+                                <option value="mid" selected data-lang-key="style_mid">Mid-Range</option>
+                                <option value="luxury" data-lang-key="style_luxury">Luxury</option>
+                            </select>
+                        </div>
+                    </div>
+                    <button id="calculate-budget-btn" class="w-full bg-[--accent] hover:bg-[--accent-hover] text-white font-bold py-3 px-6 rounded-lg transition shadow-md" data-lang-key="calculate_budget_btn">Calculate Estimate</button>
+                    <div id="budget-result" class="mt-8 hidden"></div>
+                </div>
+            </div>
+        </section>
+
+        <section id="transport" class="py-24">
+             <div class="container mx-auto px-6 fade-in-section">
+                <h2 class="text-4xl md:text-5xl font-heading text-slate-800 text-center mb-12" data-lang-key="transport_title">Getting Around Vizag</h2>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                    <div class="text-center p-8 bg-white rounded-lg shadow-md border border-[--border-light] transform hover:-translate-y-2 transition-transform duration-300">
+                        <i data-lucide="car-taxi-front" class="w-12 h-12 mx-auto text-[--accent] mb-4"></i>
+                        <h3 class="text-xl font-bold mb-2 font-heading" data-lang-key="transport_local_title">Local Transport</h3>
+                        <p data-lang-key="transport_local_desc">The most common mode of transport. Best for short distances. Agree on a fare beforehand or use a meter.</p>
+                    </div>
+                    <div class="text-center p-8 bg-white rounded-lg shadow-md border border-[--border-light] transform hover:-translate-y-2 transition-transform duration-300">
+                        <i data-lucide="bus" class="w-12 h-12 mx-auto text-[--accent] mb-4"></i>
+                        <h3 class="text-xl font-bold mb-2 font-heading" data-lang-key="transport_bus_title">City Buses</h3>
+                        <p data-lang-key="transport_bus_desc">APSRTC buses connect all major parts of the city and are very economical for longer routes.</p>
+                    </div>
+                    <div class="text-center p-8 bg-white rounded-lg shadow-md border border-[--border-light] transform hover:-translate-y-2 transition-transform duration-300">
+                        <i data-lucide="smartphone" class="w-12 h-12 mx-auto text-[--accent] mb-4"></i>
+                        <h3 class="text-xl font-bold mb-2 font-heading" data-lang-key="transport_apps_title">Ride-Hailing Apps</h3>
+                        <p data-lang-key="transport_apps_desc">Uber and Ola are widely available for convenient and hassle-free travel with upfront pricing.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <div class="section-divider">
+            <div class="custom-shape-divider-top-1662984918">
+                <svg data-name="Layer 1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 120" preserveAspectRatio="none">
+                    <path d="M1200 120L0 16.48 0 0 1200 0 1200 120z" class="shape-fill"></path>
+                </svg>
+            </div>
+        </div>
+        <section id="faq" class="py-24 bg-white">
+            <div class="container mx-auto px-6 fade-in-section max-w-4xl">
+                <h2 class="text-4xl md:text-5xl font-heading text-slate-800 text-center mb-12" data-lang-key="faq_title">Frequently Asked Questions</h2>
+                <div class="space-y-4">
+                    <details class="faq-item bg-slate-50 p-5 rounded-lg border border-[--border-light] cursor-pointer">
+                        <summary class="font-semibold text-lg font-heading" data-lang-key="faq1_q">Is Visakhapatnam safe for solo travelers?</summary>
+                        <p class="mt-3 text-slate-600" data-lang-key="faq1_a">Yes, Visakhapatnam is generally considered one of the safer cities in India for solo travelers. However, it's always wise to take standard precautions, especially at night.</p>
+                    </details>
+                    <details class="faq-item bg-slate-50 p-5 rounded-lg border border-[--border-light] cursor-pointer">
+                        <summary class="font-semibold text-lg font-heading" data-lang-key="faq2_q">How many days are enough for a Vizag trip?</summary>
+                        <p class="mt-3 text-slate-600" data-lang-key="faq2_a">A 2 to 3-day trip is ideal to cover the main attractions within the city. If you plan to visit Araku Valley and Borra Caves, an extra day is recommended.</p>
+                    </details>
+                     <details class="faq-item bg-slate-50 p-5 rounded-lg border border-[--border-light] cursor-pointer">
+                        <summary class="font-semibold text-lg font-heading" data-lang-key="faq3_q">What is the local language?</summary>
+                        <p class="mt-3 text-slate-600" data-lang-key="faq3_a">The primary language is Telugu. However, English and Hindi are widely understood in tourist areas, hotels, and restaurants.</p>
+                    </details>
+                </div>
+            </div>
+        </section>
+
+        <section id="stays" class="py-24">
+            <div class="container mx-auto px-6 fade-in-section">
+                <h2 class="text-4xl md:text-5xl font-heading text-slate-800 text-center mb-12" data-lang-key="stays_title">Where to Stay</h2>
+                <div id="stays-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"></div>
+            </div>
+        </section>
+
+        <div class="section-divider">
+            <div class="custom-shape-divider-top-1662984918">
+                <svg data-name="Layer 1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 120" preserveAspectRatio="none">
+                    <path d="M1200 120L0 16.48 0 0 1200 0 1200 120z" class="shape-fill"></path>
+                </svg>
+            </div>
+        </div>
+        <section id="trip-planner-map-section" class="py-24 bg-white">
+            <div class="container mx-auto px-6 fade-in-section">
+                <h2 class="text-4xl md:text-5xl font-heading text-slate-800 text-center mb-12" data-lang-key="map_title">Explore the City Map</h2>
+                <div id="trip-planner-map"></div>
+            </div>
+        </section>
+        
+        <section id="emergency" class="py-24">
+            <div class="container mx-auto px-6 fade-in-section">
+                <h2 class="text-4xl md:text-5xl font-heading text-slate-800 text-center mb-12" data-lang-key="emergency_title">Emergency Contacts</h2>
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-8 max-w-4xl mx-auto">
+                    <div class="bg-white dark:bg-zinc-800 p-6 rounded-xl shadow-md border border-[--border-light] text-center transform hover:-translate-y-2 transition-transform duration-300 flex flex-col items-center justify-center gap-2">
+                        <i data-lucide="siren" class="w-12 h-12 text-[--accent] mb-2"></i>
+                        <h3 class="text-xl font-bold font-heading text-slate-800 dark:text-slate-200" data-lang-key="emergency_police">Police</h3>
+                        <p class="text-3xl text-[--accent] font-bold tracking-wider">100</p>
+                    </div>
+                    <div class="bg-white dark:bg-zinc-800 p-6 rounded-xl shadow-md border border-[--border-light] text-center transform hover:-translate-y-2 transition-transform duration-300 flex flex-col items-center justify-center gap-2">
+                        <i data-lucide="ambulance" class="w-12 h-12 text-[--accent] mb-2"></i>
+                        <h3 class="text-xl font-bold font-heading text-slate-800 dark:text-slate-200" data-lang-key="emergency_ambulance">Ambulance</h3>
+                        <p class="text-3xl text-[--accent] font-bold tracking-wider">108</p>
+                    </div>
+                    <div class="bg-white dark:bg-zinc-800 p-6 rounded-xl shadow-md border border-[--border-light] text-center transform hover:-translate-y-2 transition-transform duration-300 flex flex-col items-center justify-center gap-2">
+                        <i data-lucide="user-check" class="w-12 h-12 text-[--accent] mb-2"></i>
+                        <h3 class="text-xl font-bold font-heading text-slate-800 dark:text-slate-200" data-lang-key="emergency_tourist_police">Tourist Police</h3>
+                        <p class="text-2xl md:text-3xl text-[--accent] font-bold tracking-wider">1800-425-45454</p>
+                    </div>
+                    <div class="bg-white dark:bg-zinc-800 p-6 rounded-xl shadow-md border border-[--border-light] text-center transform hover:-translate-y-2 transition-transform duration-300 flex flex-col items-center justify-center gap-2">
+                        <i data-lucide="phone" class="w-12 h-12 text-[--accent] mb-2"></i>
+                        <h3 class="text-xl font-bold font-heading text-slate-800 dark:text-slate-200" data-lang-key="emergency_district_control">District Control</h3>
+                        <p class="text-2xl md:text-3xl text-[--accent] font-bold tracking-wider">0891-2562344</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+          <section id="disclaimer" class="py-20 bg-slate-50 dark:bg-zinc-800">
+            <div class="container mx-auto px-6 text-center max-w-4xl fade-in-section">
+                <i data-lucide="alert-triangle" class="w-12 h-12 mx-auto text-amber-500 mb-4"></i>
+                <h2 class="text-3xl font-heading text-slate-800 mb-6" data-lang-key="disclaimer_title">Important Notes</h2>
+                <div class="text-slate-600 dark:text-slate-400 space-y-4 text-left">
+                    <p>
+                        <strong class="font-semibold text-slate-700 dark:text-slate-300" data-lang-key="disclaimer_h1">Accuracy of Information:</strong>
+                        <span data-lang-key="disclaimer_p1">The details provided on this website, including timings, entry fees, and contact numbers, are for general guidance. This information is subject to change, and we recommend verifying the details with official sources before making any plans.</span>
+                    </p>
+                    <p>
+                        <strong class="font-semibold text-slate-700 dark:text-slate-300" data-lang-key="disclaimer_h2">Media Sources:</strong>
+                        <span data-lang-key="disclaimer_p2">Images and videos used on this site are sourced from various platforms and are intended for illustrative purposes only. We do not claim ownership of this media. All rights belong to their respective owners.</span>
+                    </p>
+                    <p>
+                        <strong class="font-semibold text-slate-700 dark:text-slate-300" data-lang-key="disclaimer_h3">Suggestions Only:</strong>
+                        <span data-lang-key="disclaimer_p3">The Trip Planner and Budget Calculator provide estimates and suggestions based on generalized data. Your actual experience and expenses may vary. This tool should be used as a preliminary planning guide.</span>
+                    </p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="bg-zinc-900 text-gray-400">
+        <div class="container mx-auto px-6 py-10 text-center">
+            <p data-lang-key="footer_copyright">© 2025 Vizag Voyager. All Rights Reserved.</p>
+            <p class="text-sm mt-2" data-lang-key="footer_tagline">Designed and Crafted with love towards Visakhapatnam by Sai Venkat Eitakota ❤️‍🔥 </p>
+        </div>
+    </footer>
+
+    <button id="back-to-top" class="fixed bottom-8 right-8 bg-[--accent] text-white p-3 rounded-full shadow-lg hover:bg-[--accent-hover] transition-opacity duration-300 opacity-0">
+        <i data-lucide="arrow-up" class="w-6 h-6"></i>
+    </button>
+    
+    <div id="details-modal" class="fixed inset-0 bg-black bg-opacity-60 z-[1000] flex items-center justify-center p-4 hidden modal-backdrop">
+        <div class="bg-white rounded-lg shadow-2xl w-full max-w-3xl max-h-[90vh] overflow-y-auto modal-content transform scale-95 opacity-0"></div>
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    <script src="https://cdn.jsdelivr.net/npm/typed.js@2.0.12"></script>
+
+    <script>
+        // --- TRANSLATION DATA ---
+        const translations = {
+           en: {
+                search_placeholder: "Search places...",
+                nav_places: "Places",
+                nav_dining: "Dining",
+                nav_gallery: "Gallery",
+                nav_itinerary: "Trip Planner",
+                hero_title: "Discover Visakhapatnam",
+                explore_now: "Explore Now",
+                weather_loading: "Loading weather...",
+                places_title: "Must-Visit Tourist Places",
+                temples_title: "Sacred Temples of Vizag",
+                restaurants_title: "A Culinary Journey",
+                shopping_title: "Top Shopping Destinations",
+                hangouts_title: "Youth Hangout Spots",
+                theatres_title: "Top Theatres in Vizag",
+                gallery_title: "Vizag in Pictures",
+                planner_title: "Create Your Perfect Plan",
+                planner_days_label: "How many days?",
+                planner_day_1: "1 Day",
+                planner_day_2: "2 Days",
+                planner_day_3: "3 Days",
+                planner_interests_label: "What are your interests?",
+                interest_beaches: "Beaches",
+                interest_history: "History",
+                interest_nature: "Nature",
+                generate_plan_btn: "Generate Plan",
+                budget_title: "Trip Budget Calculator",
+                budget_days_label: "Number of Days",
+                budget_people_label: "Number of People",
+                budget_style_label: "Travel Style",
+                style_budget: "Budget",
+                style_mid: "Mid-Range",
+                style_luxury: "Luxury",
+                calculate_budget_btn: "Calculate Estimate",
+                transport_title: "Getting Around Vizag",
+                transport_local_title: "Local Transport",
+                transport_local_desc: "The most common mode of transport. Best for short distances. Agree on a fare beforehand or use a meter.",
+                transport_bus_title: "City Buses",
+                transport_bus_desc: "APSRTC buses connect all major parts of the city and are very economical for longer routes.",
+                transport_apps_title: "Ride-Hailing Apps",
+                transport_apps_desc: "Uber and Ola are widely available for convenient and hassle-free travel with upfront pricing.",
+                faq_title: "Frequently Asked Questions",
+                faq1_q: "Is Visakhapatnam safe for solo travelers?",
+                faq1_a: "Yes, Visakhapatnam is generally considered one of the safer cities in India for solo travelers. However, it's always wise to take standard precautions, especially at night.",
+                faq2_q: "How many days are enough for a Vizag trip?",
+                faq2_a: "A 2 to 3-day trip is ideal to cover the main attractions within the city. If you plan to visit Araku Valley and Borra Caves, an extra day is recommended.",
+                faq3_q: "What is the local language?",
+                faq3_a: "The primary language is Telugu. However, English and Hindi are widely understood in tourist areas, hotels, and restaurants.",
+                stays_title: "Where to Stay",
+                map_title: "Explore the City Map",
+                emergency_title: "Emergency Contacts",
+                emergency_police: "Police",
+                emergency_ambulance: "Ambulance",
+                emergency_tourist_police: "Tourist Police",
+                emergency_district_control: "District Control",
+                footer_copyright: "© 2025 Vizag Voyager. All Rights Reserved.",
+                footer_tagline: "Designed and Crafted with love towards Visakhapatnam by Sai Venkat Eitakota ❤️‍🔥.",
+                modal_learn_more: "Learn More →",
+                modal_view_on_map: "View on Google Maps",
+                modal_nearby: "What's Nearby",
+                modal_history: "History",
+                modal_attractions: "Attractions",
+                modal_accessibility: "Accessibility",
+                modal_accommodation: "Accommodation",
+                modal_amenities: "Amenities",
+                modal_activities: "Activities",
+                itinerary_print: "Print",
+                itinerary_your_plan: "Your {days}-Day Vizag Plan",
+                itinerary_day_1_title: "Day 1: Coastal & City Highlights",
+                itinerary_day_1_beach: "Morning: Visit RK Beach and the Submarine Museum.",
+                itinerary_day_1_history: "Afternoon: Explore the Aircraft Museum and Visakha Museum.",
+                itinerary_day_1_evening: "Evening: Head to Kailasagiri for sunset views via the ropeway.",
+                itinerary_day_2_title: "Day 2: Nature & Serenity",
+                itinerary_day_2_nature: "Morning: Trip to Indira Gandhi Zoological Park.",
+                itinerary_day_2_beach: "Afternoon: Relax at the serene Yarada Beach.",
+                itinerary_day_2_evening: "Evening: Enjoy the views from Dolphin's Nose Lighthouse.",
+                itinerary_day_3_title: "Day 3: Spiritual & Historical Trail",
+                itinerary_day_3_history: "Morning: Visit the ancient Thotlakonda Buddhist Complex.",
+                itinerary_day_3_afternoon: "Afternoon: Seek blessings at Simhachalam Temple.",
+                itinerary_day_3_evening: "Evening: A peaceful walk at Tenneti Park.",
+                budget_breakdown: "Estimated Breakdown",
+                budget_accommodation: "Accommodation:",
+                budget_food: "Food & Dining:",
+                budget_transport: "Local Transport:",
+                budget_activities: "Activities & Sightseeing:",
+                budget_grand_total: "Grand Total for {people} person(s) for {days} day(s):",
+                category_all: "All",
+                category_beaches: "Beaches",
+                category_hills: "Hills & Viewpoints",
+                category_museums: "Museums & History",
+                category_nature: "Nature & Wildlife",
+                restaurant_cat_high: "High-Range Dining",
+                restaurant_cat_mid: "Mid-Range Favorites",
+                restaurant_cat_low: "Affordable Eats",
+                stays_luxury: "Luxury Hotels",
+                stays_boutique: "Boutique Hotels",
+                stays_budget: "Budget Stays",
+                disclaimer_title: "Important Notes",
+                disclaimer_h1: "Accuracy of Information:",
+                disclaimer_p1: "The details provided on this website, including timings, entry fees, and contact numbers, are for general guidance. This information is subject to change, and we recommend verifying the details with official sources before making any plans.",
+                disclaimer_h2: "Media Sources:",
+                disclaimer_p2: "Images and videos used on this site are sourced from various platforms and are intended for illustrative purposes only. We do not claim ownership of this media. All rights belong to their respective owners.",
+                disclaimer_h3: "Suggestions Only:",
+                disclaimer_p3: "The Trip Planner and Budget Calculator provide estimates and suggestions based on generalized data. Your actual experience and expenses may vary. This tool should be used as a preliminary planning guide.",
+            },
+            te: {
+                search_placeholder: "ప్రదేశాలను వెతకండి...",
+                nav_places: "ప్రదేశాలు",
+                nav_dining: "భోజనం",
+                nav_gallery: "గ్యాలరీ",
+                nav_itinerary: "ట్రిప్ ప్లానర్",
+                hero_title: "విశాఖపట్నం కనుగొనండి",
+                explore_now: "ఇప్పుడు అన్వేషించండి",
+                weather_loading: "వాతావరణం లోడ్ అవుతోంది...",
+                places_title: "తప్పక సందర్శించవలసిన పర్యాటక ప్రదేశాలు",
+                temples_title: "వైజాగ్ పవిత్ర దేవాలయాలు",
+                restaurants_title: "భోజనం",
+                shopping_title: "ప్రముఖ షాపింగ్ గమ్యస్థానాలు",
+                hangouts_title: "యువత హ్యాంగ్అవుట్ స్పాట్స్",
+                theatres_title: "వైజాగ్‌లోని ప్రముఖ థియేటర్లు",
+                gallery_title: "చిత్రాలలో వైజాగ్",
+                planner_title: "మీ పర్ఫెక్ట్ ప్లాన్ సృష్టించండి",
+                planner_days_label: "ఎన్ని రోజులు?",
+                planner_day_1: "1 రోజు",
+                planner_day_2: "2 రోజులు",
+                planner_day_3: "3 రోజులు",
+                planner_interests_label: "మీ ఆసక్తులు ఏమిటి?",
+                interest_beaches: "బీచ్‌లు",
+                interest_history: "చారిత్రక ప్రదేశాలు",
+                interest_nature: "ప్రకృతి",
+                generate_plan_btn: "ప్రణాళికను రూపొందించండి",
+                budget_title: "ట్రిప్ బడ్జెట్ కాలిక్యులేటర్",
+                budget_days_label: "రోజుల సంఖ్య",
+                budget_people_label: "వ్యక్తుల సంఖ్య",
+                budget_style_label: "ప్రయాణ శైలి",
+                style_budget: "బడ్జెట్",
+                style_mid: "మధ్య-శ్రేణి",
+                style_luxury: "విలాసవంతమైన",
+                calculate_budget_btn: "అంచనాను లెక్కించండి",
+                transport_title: "వైజాగ్‌లో తిరగడం",
+                transport_local_title: "స్థానిక రవాణా",
+                transport_local_desc: "రవాణా యొక్క అత్యంత సాధారణ విధానం. తక్కువ దూరాలకు ఉత్తమమైనది. ముందుగా ఛార్జీపై అంగీకరించండి లేదా మీటర్ ఉపయోగించండి.",
+                transport_bus_title: "నగర బస్సులు",
+                transport_bus_desc: "APSRTC బస్సులు నగరం యొక్క అన్ని ప్రధాన భాగాలను కలుపుతాయి మరియు సుదూర మార్గాలకు చాలా పొదుపుగా ఉంటాయి.",
+                transport_apps_title: "రైడ్-హెయిలింగ్ యాప్‌లు",
+                transport_apps_desc: "ముందస్తు ధరలతో అనుకూలమైన మరియు అవాంతరాలు లేని ప్రయాణం కోసం ఉబెర్ మరియు ఓలా విస్తృతంగా అందుబాటులో ఉన్నాయి.",
+                faq_title: "తరచుగా అడిగే ప్రశ్నలు",
+                faq1_q: "ఒంటరి ప్రయాణికులకు విశాఖపట్నం సురక్షితమేనా?",
+                faq1_a: "అవును, విశాఖపట్నం సాధారణంగా ఒంటరి ప్రయాణికులకు భారతదేశంలోని సురక్షితమైన నగరాలలో ఒకటిగా పరిగణించబడుతుంది. అయితే, ముఖ్యంగా రాత్రిపూట ప్రామాణిక జాగ్రత్తలు తీసుకోవడం ఎల్లప్పుడూ తెలివైన పని.",
+                faq2_q: "వైజాగ్ ట్రిప్‌కు ఎన్ని రోజులు సరిపోతాయి?",
+                faq2_a: "నగరంలోని ప్రధాన ఆకర్షణలను కవర్ చేయడానికి 2 నుండి 3 రోజుల పర్యటన అనువైనది. మీరు అరకు లోయ మరియు బొర్రా గుహలను సందర్శించాలని ప్లాన్ చేస్తే, అదనపు రోజు సిఫార్సు చేయబడింది.",
+                faq3_q: "స్థానిక భాష ఏమిటి?",
+                faq3_a: "ప్రాథమిక భాష తెలుగు. అయితే, పర్యాటక ప్రాంతాలు, హోటళ్లు మరియు రెస్టారెంట్లలో ఇంగ్లీష్ మరియు హిందీ విస్తృతంగా అర్థం చేసుకోబడతాయి.",
+                stays_title: "ఎక్కడ ఉండాలి",
+                map_title: "నగర పటాన్ని అన్వేషించండి",
+                emergency_title: "అత్యవసర పరిచయాలు",
+                emergency_police: "పోలీస్",
+                emergency_ambulance: "అంబులెన్స్",
+                emergency_tourist_police: "పర్యాటక పోలీస్",
+                emergency_district_control: "జిల్లా నియంత్రణ",
+                footer_copyright: "© 2025 వైజాగ్ వోయేజర్. అన్ని హక్కులు ప్రత్యేకించబడ్డాయి.",
+                footer_tagline: "తూర్పు తీరం యొక్క ఆభరణం యొక్క అందాన్ని ప్రదర్శించడానికి రూపొందించబడింది.",
+                modal_learn_more: "మరింత తెలుసుకోండి →",
+                modal_view_on_map: "Google మ్యాప్స్‌లో చూడండి",
+                modal_nearby: "సమీపంలో ఏముంది",
+                modal_history: "చరిత్ర",
+                modal_attractions: "ఆకర్షణలు",
+                modal_accessibility: "చేరుకోవడం",
+                modal_accommodation: "వసతి",
+                modal_amenities: "సౌకర్యాలు",
+                modal_activities: "కార్యకలాపాలు",
+                itinerary_print: "ముద్రించు",
+                itinerary_your_plan: "మీ {days}-రోజుల వైజాగ్ ప్రణాళిక",
+                itinerary_day_1_title: "రోజు 1: తీర & నగర ముఖ్యాంశాలు",
+                itinerary_day_1_beach: "ఉదయం: ఆర్కే బీచ్ మరియు సబ్‌మెరైన్ మ్యూజియంను సందర్శించండి.",
+                itinerary_day_1_history: "మధ్యాహ్నం: ఎయిర్‌క్రాఫ్ట్ మ్యూజియం మరియు విశాఖ మ్యూజియంను అన్వేషించండి.",
+                itinerary_day_1_evening: "సాయంత్రం: రోప్‌వే ద్వారా సూర్యాస్తమయ వీక్షణల కోసం కైలాసగిరికి వెళ్ళండి.",
+                itinerary_day_2_title: "రోజు 2: ప్రకృతి & ప్రశాంతత",
+                itinerary_day_2_nature: "ఉదయం: ఇందిరా గాంధీ జూలాజికల్ పార్క్‌కు యాత్ర.",
+                itinerary_day_2_beach: "మధ్యాహ్నం: ప్రశాంతమైన యారాడ బీచ్‌లో విశ్రాంతి తీసుకోండి.",
+                itinerary_day_2_evening: "సాయంత్రం: డాల్ఫిన్స్ నోస్ లైట్‌హౌస్ నుండి వీక్షణలను ఆస్వాదించండి.",
+                itinerary_day_3_title: "రోజు 3: ఆధ్యాత్మిక & చారిత్రక కాలిబాట",
+                itinerary_day_3_history: "ఉదయం: పురాతన తొట్లకొండ బౌద్ధ సముదాయాన్ని సందర్శించండి.",
+                itinerary_day_3_afternoon: "మధ్యాహ్నం: సింహాచలం ఆలయంలో ఆశీస్సులు కోరండి.",
+                itinerary_day_3_evening: "సాయంత్రం: తెన్నేటి పార్క్‌లో ప్రశాంతమైన నడక.",
+                budget_breakdown: "అంచనా వేయబడిన విచ్ఛిన్నం",
+                budget_accommodation: "వసతి:",
+                budget_food: "ఆహారం & భోజనం:",
+                budget_transport: "స్థానిక రవాణా:",
+                budget_activities: "కార్యకలాపాలు & సందర్శన:",
+                budget_grand_total: "{days} రోజు(ల)కు {people} వ్యక్తి(ల)కు మొత్తం:",
+                category_all: "అన్నీ",
+                category_beaches: "బీచ్‌లు",
+                category_hills: "కొండలు & వీక్షణపాయింట్లు",
+                category_museums: "మ్యూజియంలు & చరిత్ర",
+                category_nature: "ప్రకృతి & వన్యప్రాణులు",
+                restaurant_cat_high: "హై-రేంజ్ డైనింగ్",
+                restaurant_cat_mid: "మధ్య-శ్రేణి ఇష్టమైనవి",
+                restaurant_cat_low: "సరసమైన తినుబండారాలు",
+                stays_luxury: "విలాసవంతమైన హోటళ్ళు",
+                stays_boutique: "బోటిక్ హోటళ్ళు",
+                stays_budget: "బడ్జెట్ బసలు",
+                disclaimer_title: "ముఖ్య గమనికలు",
+                disclaimer_h1: "సమాచార ఖచ్చితత్వం:",
+                disclaimer_p1: "ఈ వెబ్‌సైట్‌లో అందించిన వివరాలు, సమయాలు, ప్రవేశ రుసుములు మరియు సంప్రదింపు నంబర్‌లతో సహా, సాధారణ మార్గదర్శకత్వం కోసం మాత్రమే. ఈ సమాచారం మారవచ్చు, మరియు ఏదైనా ప్రణాళికలు వేసుకునే ముందు అధికారిక మూలాలతో వివరాలను ధృవీకరించుకోవాలని మేము సిఫార్సు చేస్తున్నాము.",
+                disclaimer_h2: "మీడియా మూలాలు:",
+                disclaimer_p2: "ఈ సైట్‌లో ఉపయోగించిన చిత్రాలు మరియు వీడియోలు వివిధ ప్లాట్‌ఫారమ్‌ల నుండి తీసుకోబడ్డాయి మరియు ఇవి కేవలం ఉదాహరణ ప్రయోజనాల కోసం మాత్రమే. ఈ మీడియాపై మేము యాజమాన్యాన్ని క్లెయిమ్ చేయము. అన్ని హక్కులు వాటి సంబంధిత యజమానులకు చెందినవి.",
+                disclaimer_h3: "సూచనలు మాత్రమే:",
+                disclaimer_p3: "ట్రిప్ ప్లానర్ మరియు బడ్జెట్ కాలిక్యులేటర్ సాధారణీకరించిన డేటా ఆధారంగా అంచనాలు మరియు సూచనలను అందిస్తాయి. మీ వాస్తవ అనుభవం మరియు ఖర్చులు మారవచ్చు. ఈ సాధనాన్ని ప్రాథమిక ప్రణాళిక గైడ్‌గా ఉపయోగించాలి.",
+            }
+        };
+        
+        // Data for the website - English
+        const tourismData_en = {
+            places: [
+                { name: "Ramakrishna Beach", category: "Beaches", rating: 4.5, image: "https://i.ibb.co/Xx06cBWd/dji-fly-20240105-153110-708-1704514124071-photo.webp", history: "Named after the Ramakrishna Mission ashram, this beach is central to Vizag's social life.", attractions: "INS Kurusura Submarine Museum, TU-142 Aircraft Museum, Victory at Sea Memorial, Kali Temple.", accessibility: "Easily accessible by public transport, located in the heart of the city.", accommodation: "Numerous hotels ranging from budget to luxury line the beach road.", amenities: "Food stalls, seating areas, public restrooms.", activities: "Evening strolls, street food tasting, visiting museums.", coords: [17.7107, 83.3253], gmapLink: "https://www.google.com/maps/search/?api=1&query=Ramakrishna+Beach,Visakhapatnam" },
+                { name: "Yarada Beach", category: "Beaches", rating: 4.7, image: "https://i.ibb.co/9mWWRcn8/IMG-2994.jpg", history: "A tranquil coastal stretch that has remained relatively untouched by commercialization.", attractions: "Golden sands, clear waters, surrounding hills.", accessibility: "Best reached by private vehicle or taxi; the road includes a scenic ghat section.", accommodation: "Limited options nearby; most visitors stay in the main city.", amenities: "A few small shops for snacks and drinks.", activities: "Sunbathing, photography, picnics, enjoying the serene landscape.", coords: [17.6528, 83.2847], gmapLink: "https://www.google.com/maps/search/?api=1&query=Yarada+Beach,Visakhapatnam" },
+                { name: "Rushikonda Beach", category: "Beaches", rating: 4.6, image: "https://i.ibb.co/mV25nbdN/Untitled-design-25-2-png.webp", history: "Developed into a major water sports hub while preserving its natural beauty.", attractions: "Golden sands, clear waters, water sports facilities.", accessibility: "Well-connected by road, about 8 km from the city center.", accommodation: "Several resorts and hotels are located right on the beach.", amenities: "Restaurants, changing rooms, water sports operators.", activities: "Jet skiing, surfing, speed boating, swimming.", coords: [17.7828, 83.3875], gmapLink: "https://www.google.com/maps/search/?api=1&query=Rushikonda+Beach,Visakhapatnam" },
+                { name: "Tenneti Park", category: "Beaches", rating: 4.4, image: "https://i.ibb.co/1fYpmDGX/Your-paragraph-text-30-png.webp", history: "One of the oldest parks in the city, offering a green space along the coastline.", attractions: "Unique rock formations, cliff-side views of the Bay of Bengal.", accessibility: "Located on the main beach road between RK Beach and Kailasagiri.", accommodation: "Plenty of hotels available along the beach road.", amenities: "Well-maintained walkways, seating areas.", activities: "Photography, relaxing, enjoying sea views.", coords: [17.733, 83.344], gmapLink: "https://www.google.com/maps/search/?api=1&query=Tenneti+Park,Visakhapatnam" },
+                { name: "Bheemili Beach", category: "Beaches", rating: 4.3, image: "https://i.ibb.co/qLcVR7Mv/20707750984-00f5bf8253-h.jpg", history: "Site of a 17th-century Dutch settlement, with remnants of a fort and cemetery.", attractions: "Historic Dutch cemetery, old lighthouse, confluence of Gosthani River and the sea.", accessibility: "Located about 24 km from Vizag, connected by a scenic beach road.", accommodation: "A few resorts and guesthouses are available.", amenities: "Local eateries, parks.", activities: "Exploring historical ruins, water sports, peaceful walks.", coords: [17.892, 83.454], gmapLink: "https://www.google.com/maps/search/?api=1&query=Bheemili+Beach,Visakhapatnam" },
+                { name: "Lawson's Bay Beach", category: "Beaches", rating: 4.2, image: "https://i.ibb.co/S8zJ0BV/lawson-s-bay-beach-vizag-tourism-holidays-closed-on-timings.jpg", history: "A quieter part of the city's coastline, traditionally used by local fishermen.", attractions: "Calm waves, scenic beauty, less crowded environment.", accessibility: "Adjacent to RK Beach, easily reachable.", accommodation: "Same as RK Beach area.", amenities: "Local food vendors.", activities: "Swimming, morning walks, relaxation.", coords: [17.724, 83.336], gmapLink: "https://www.google.com/maps/search/?api=1&query=Lawson's+Bay+Beach,Visakhapatnam" },
+                { name: "Kailasagiri", category: "Hills & Viewpoints", rating: 4.8, image: "https://i.ibb.co/ymBr3rs0/kailasagiri-visakhapatnam-andhra-pradesh-attr-about.jpg", history: "Developed by VUDA as a premier tourist spot, awarded 'Best Tourist Spot' in 2003.", attractions: "Giant Shiva-Parvathi statues, floral clock, toy train, ropeway.", accessibility: "Accessible by road and a ropeway from Tenneti Park.", accommodation: "No accommodation on the hill; nearest options are in the city.", amenities: "Restaurants, viewpoints, play areas for children.", activities: "Ropeway ride, toy train journey, enjoying panoramic views.", coords: [17.746, 83.342], gmapLink: "https://www.google.com/maps/search/?api=1&query=Kailasagiri,Visakhapatnam" },
+                { name: "Dolphin's Nose", category: "Hills & Viewpoints", rating: 4.6, image: "https://i.ibb.co/pjbz9xbj/091e402f9985a72ec4b38924f3000cc6.jpg", history: "A significant landmark for centuries, with a lighthouse guiding ships since 1957.", attractions: "Lighthouse, panoramic views of the harbor and Yarada beach.", accessibility: "Accessible by a winding road; requires a private vehicle or taxi.", accommodation: "None; it's a viewpoint.", amenities: "Small shops at the base.", activities: "Photography, enjoying the view of ships entering the harbor.", coords: [17.675, 83.295], gmapLink: "https://www.google.com/maps/search/?api=1&query=Dolphin's+Nose,Visakhapatnam" },
+                { name: "Ross Hill Church", category: "Hills & Viewpoints", rating: 4.5, image: "https://i.ibb.co/qLSVVsKH/ross-hill-vizag-toursim-entry-fee-timings-holidays-reviews-header.jpg", history: "One of three hills in Vizag that represent religious harmony, with a mosque and temple on adjacent hills.", attractions: "The church itself, the pathway with Catholic icons, and the panoramic views.", accessibility: "A winding road leads up the hill, accessible by vehicles.", accommodation: "None.", amenities: "None.", activities: "Attending mass, meditation, enjoying views of the port.", coords: [17.690, 83.284], gmapLink: "https://www.google.com/maps/search/?api=1&query=Ross+Hill+Church,Visakhapatnam" },
+                { name: "INS Kurusura Submarine Museum", category: "Museums & History", rating: 4.7, image: "https://i.ibb.co/8gdy0yGR/INS-Kursura-S20.jpg", history: "A Soviet-built submarine that served the Indian Navy for 31 years, playing a key role in the 1971 war.", attractions: "The submarine interior, torpedoes, control rooms.", accessibility: "Located on RK Beach, easily accessible.", accommodation: "N/A", amenities: "Guided tours, souvenir shop.", activities: "Exploring the submarine, learning about naval history.", coords: [17.712, 83.326], gmapLink: "https://www.google.com/maps/search/?api=1&query=INS+Kurusura+Submarine+Museum,Visakhapatnam" },
+                { name: "Visakha Museum", category: "Museums & History", rating: 4.3, image: "https://i.ibb.co/hxjCgZ9z/Visakha-Museum-img1-0.jpg", history: "Housed in a 150-year-old Dutch bungalow, it preserves the historical treasures of the region.", attractions: "Ancient armory, coins, silk costumes, models of warships.", accessibility: "Located on Beach Road, near the Submarine Museum.", accommodation: "N/A", amenities: "Exhibits with descriptions.", activities: "Learning about the history and culture of Visakhapatnam.", coords: [17.712, 83.327], gmapLink: "https://www.google.com/maps/search/?api=1&query=Visakha+Museum,Visakhapatnam" },
+                { name: "Thotlakonda Buddhist Complex", category: "Museums & History", rating: 4.6, image: "https://i.ibb.co/PzMJ5wFr/29af1007fa44ad54bf5a957bcd10f2fb-1000x1000.png", history: "Flourished between the 2nd century BCE and 2nd century CE as a major center for Buddhism.", attractions: "Stupas, viharas, congregation hall, stunning ocean views.", accessibility: "Located on a hill off the Vizag-Bheemili road, requires a vehicle.", accommodation: "None.", amenities: "Information plaques, walkways.", activities: "Exploring the ruins, meditation, enjoying the serene atmosphere.", coords: [17.830, 83.424], gmapLink: "https://www.google.com/maps/search/?api=1&query=Thotlakonda+Buddhist+Complex,Visakhapatnam" },
+                { name: "TU-142 Aircraft Museum", category: "Museums & History", rating: 4.6, image: "https://i.ibb.co/B2jcnrWk/aircraft-museum-visakhapatnam-andhra-pradesh-1-attr-hero.jpg", history: "The Tupolev TU-142M served the Indian Navy for 29 years before being converted into a museum in 2017.", attractions: "The aircraft itself, flight simulator, exhibition hall.", accessibility: "Located on RK Beach, opposite the Submarine Museum.", accommodation: "N/A", amenities: "Guided tours, souvenir shop.", activities: "Exploring the aircraft, experiencing a flight simulator.", coords: [17.712, 83.3275], gmapLink: "https://www.google.com/maps/search/?api=1&query=TU-142+Aircraft+Museum,Visakhapatnam" },
+                { name: "Borra Caves", category: "Nature & Wildlife", rating: 4.8, image: "https://i.ibb.co/jkNJRDGB/Bcave07.jpg", history: "Discovered in 1807, these are among the deepest caves in India.", attractions: "Stalactites and stalagmites, naturally formed Shivalingam.", accessibility: "Located in Araku Valley, accessible by road and train.", accommodation: "Resorts and hotels available in Araku Valley.", amenities: "Lighting inside caves, food stalls outside.", activities: "Cave exploration, trekking.", coords: [18.280, 83.040], gmapLink: "https://www.google.com/maps/search/?api=1&query=Borra+Caves,Andhra+Pradesh" },
+                { name: "Indira Gandhi Zoological Park", category: "Nature & Wildlife", rating: 4.4, image: "https://i.ibb.co/60N7Yy8r/e5efcc6f507146060750a2e9ccd0a147-1000x1000.jpg" , history: "Established in 1977 within the Kambalakonda Reserve Forest.", attractions: "Over 80 species of animals, birds, and reptiles in near-natural enclosures.", accessibility: "Located on the National Highway towards Bheemili.", accommodation: "None.", amenities: "Mini-train, food court, battery-operated vehicles.", activities: "Wildlife spotting, safari rides, picnics.", coords: [17.765, 83.345], gmapLink: "https://www.google.com/maps/search/?api=1&query=Indira+Gandhi+Zoological+Park,Visakhapatnam" },
+                { name: "Kambalakonda Wildlife Sanctuary", category: "Nature & Wildlife", rating: 4.2, image: "https://i.ibb.co/bMjQQX8q/kambalakonda-eco-tourism-park-yendada-visakhapatnam-parks-6q8ua75wcd.jpg", history: "A reserve forest since 1970, it's a dry evergreen forest ecosystem.", attractions: "Diverse flora and fauna, including the Indian leopard and spotted deer.", accessibility: "Located near the city, behind the Zoological Park.", accommodation: "Forest cottages available for booking.", amenities: "Trekking trails, boating facilities.", activities: "Trekking, bird watching, boating.", coords: [17.775, 83.325], gmapLink: "https://www.google.com/maps/search/?api=1&query=Kambalakonda+Wildlife+Sanctuary,Visakhapatnam" }
+            ],
+            temples: [
+              { "name": "Simhachalam Temple", "rating": 4.9, "image": "https://i.ibb.co/p6qf2b9q/Varaha-Lakshmi-Narasimha-temple-in-Simhachalam.jpg" , "history": "An ancient and prominent Vaishnavite shrine with inscriptions dating back to the 11th century. The temple was patronized by the Eastern Ganga and Vijayanagara empires. Legend states it was originally built by Prahlada in honor of Lord Narasimha. The main idol remains covered in a thick layer of sandalwood paste ('Chandanam') all year round, except for one day.", "attractions": "The unique architectural style is a blend of Kalinga and Chalukyan traditions. The primary attraction is the 'Nijaroopa Darshan' (the true form of the deity) available only for 12 hours on Akshaya Tritiya day. The 'Kappa Stambam', a pillar believed to have curative powers, is another major draw for devotees.", "accessibility": "Located on Simhachalam Hill, approximately 16 km from the city center. It is well-connected by a dedicated ghat road, with frequent city bus services (APSRTC) and private vehicles operating from the foothills.", "accommodation": "Devasthanam-run guesthouses and choultries offer affordable lodging options near the temple complex. It is advisable to book these facilities in advance, especially during festival seasons.", "amenities": "Facilities include free meal distribution (Annadanam), tonsuring centers (Kalyanakatta), cloakrooms to store belongings, and multiple counters for selling the famous 'Puliyodarai' (tamarind rice) prasadam.", "activities": "The main activity is having Darshan of the Lord. Devotees participate in various daily and weekly rituals, make offerings at the Kappa Stambam, and take part in the grand annual 'Chandanotsavam' festival.", "coords": [17.766, 83.250], gmapLink: "https://www.google.com/maps/search/?api=1&query=Simhachalam+Temple,Visakhapatnam" },
+              { "name": "Sri Kanaka Mahalakshmi Temple", "rating": 4.8, "image": "https://i.ibb.co/hRrvTD8W/sri-kanaka-mahalakshmi-temple-vizag-tourism-entry-fee-timings-holidays-reviews-header.jpg", "history": "Considered the guardian deity ('Gramadevata') of Visakhapatnam. According to local lore, the idol was found in a well and installed in its present location in 1912. It is believed the Goddess wished to remain without a roof over her sanctum.", "attractions": "The most unique feature is the open-roofed sanctum sanctorum, allowing devotees to see the deity under the open sky. The accessibility of the idol, which allows devotees to perform 'abhishekam' (ritual bathing) themselves, is a significant draw.", "accessibility": "Centrally located in the bustling Burujupeta area of Old Town. Its position in a busy market makes it easily reachable by auto-rickshaws, city buses, and private vehicles, though the area can be congested.", "accommodation": "The temple itself does not provide accommodation. However, a wide range of budget and mid-range hotels are available in the surrounding commercial areas like Jagadamba Centre and Poorna Market.", "amenities": "The temple vicinity is crowded with stalls selling flowers, coconuts, milk, and other pooja materials required for rituals. The temple trust manages the queues and facilities for performing abhishekam.", "activities": "Devotees, particularly women, personally perform 'abhishekam' with milk for the Goddess. Worship is considered highly auspicious during the month of 'Margasira' (Nov-Dec), which is celebrated with grand festivities.", "coords": [17.694, 83.294], gmapLink: "https://www.google.com/maps/search/?api=1&query=Sri+Kanaka+Mahalakshmi+Temple,Visakhapatnam" },
+              { "name": "Sampath Vinayagar Temple", "rating": 4.7, "image": "https://i.ibb.co/dsV0YnHF/sree-sampath-vinayagar-temple-vizag-tourism-holidays-closed-on-timings.jpg", "history": "Originally consecrated in 1962, the temple gained immense prominence during the 1971 Indo-Pak war. It is widely believed by locals that the divine intervention of Lord Ganesha, following prayers at this temple, led to the sinking of the Pakistani submarine PNS Ghazi, thus protecting the city.", "attractions": "The deity of Lord Ganesha is considered extremely powerful and is a focal point of faith for the city's residents. The temple is renowned for its grand decorations and vibrant celebrations during the 'Ganesh Chaturthi' festival.", "accessibility": "Prime location in Asilmetta, one of Visakhapatnam's main commercial and transit hubs. It is situated on the main road, making it very easy to access for a quick visit.", "accommodation": "Being in a major business district, the area is surrounded by numerous hotels, lodges, and guesthouses catering to all budgets.", "amenities": "The temple provides facilities for 'Vahana Pooja' (blessing of new vehicles). Numerous stalls outside sell pooja items and sweets like 'laddus' and 'modaks' which are offered to the deity.", "activities": "A popular activity is performing pooja for new vehicles. Many people visit to seek blessings before starting a new business, journey, or venture. The temple is the epicenter of Ganesh Chaturthi celebrations in the city.", "coords": [17.722, 83.316], gmapLink: "https://www.google.com/maps/search/?api=1&query=Sampath+Vinayagar+Temple,Visakhapatnam" },
+              { "name": "Kali Temple, RK Beach", "rating": 4.5, "image": "https://i.ibb.co/Myydr6Mq/kali-temple-vizag-india-tourism-history.jpg", "history": "Built in 1984 by the city's Bengali community, the temple is a smaller replica of the famous Dakshineswar Kali Temple in Kolkata. It was constructed with buff-colored sandstone, giving it a distinct and ancient appearance.", "attractions": "The temple's intricate stonework and unique architecture stand out on the bustling beach road. The serene atmosphere provides a spiritual counterpoint to the lively beach. The main idol of Goddess Kali is a captivating replica of the one in Dakshineswar.", "accessibility": "Prominently located on the Ramakrishna Beach (RK Beach) road, making it an unmissable landmark for anyone visiting the beach. It is easily accessible by all forms of local transport.", "accommodation": "The temple does not have its own accommodation. However, the entire stretch of RK Beach is lined with hotels for every budget, from luxury sea-facing hotels to smaller lodges.", "amenities": "Basic facilities like a shoe-keeping stand are available. Numerous vendors on the beach road outside the temple sell flowers, incense, and other offerings.", "activities": "Offering prayers to Goddess Kali, especially on auspicious days like Tuesdays and Saturdays. Many visitors enjoy meditating in the temple's peaceful compound or combine their visit with a relaxing walk along the beach.", "coords": [17.711, 83.325], gmapLink: "https://www.google.com/maps/search/?api=1&query=Kali+Temple,RK+Beach,Visakhapatnam" },
+              { "name": "ISKCON Temple", "rating": 4.6, "image": "https://i.ibb.co/fYbD3Bqq/iskcon-temple-vishakapatnam-andhra-pradesh-2-attr-hero.jpg", "history": "A modern spiritual center, this temple is part of the global International Society for Krishna Consciousness (ISKCON) movement founded by A.C. Bhaktivedanta Swami Prabhupada. It serves as a center for Vedic education and culture in the city.", "attractions": "The temple is admired for its beautiful modern architecture, pristine marble structure, and beautifully adorned idols of Sri Sri Radha Damodar. The serene and expansive campus includes landscaped gardens and the popular Govinda's pure vegetarian restaurant.", "accessibility": "Located in the Sagar Nagar area, slightly away from the city's core but easily accessible via the scenic beach road leading towards Bheemili. It is best reached by private vehicle or auto-rickshaw.", "accommodation": "Limited guesthouse facilities are generally available on the premises, often prioritized for ISKCON life members and patrons. It is recommended to contact the temple administration for availability.", "amenities": "Features a renowned pure vegetarian (sattvic) restaurant, 'Govinda's', and a gift shop that sells spiritual books (especially the Bhagavad Gita), devotional music, idols, and other religious items.", "activities": "Attending the vibrant 'Aarti' ceremonies, participating in 'Sankirtan' (congregational chanting), listening to spiritual discourses on Vedic philosophy, and celebrating festivals like Janmashtami and Radhashtami with great enthusiasm.", "coords": [17.778, 83.375], gmapLink: "https://www.google.com/maps/search/?api=1&query=ISKCON+Temple,Visakhapatnam" },
+              { "name": "Sri Venkateswara Swamy Konda", "rating": 4.7, "image": "https://i.ibb.co/LXDdGWBj/sri-venkateswara-swamy-konda-temple-visakhapatnam-andhra-pradesh-2-attr-hero.jpg", "history": "This is a modern temple constructed by the Tirumala Tirupati Devasthanams (TTD). It was built to provide a significant place of worship for devotees in the region and was consecrated in March 2022, becoming a new spiritual landmark for Visakhapatnam.", "attractions": "The main deity of Lord Sri Venkateswara, traditional Dravidian temple architecture, and the stunning hilltop location which offers breathtaking panoramic views of Rushikonda Beach and the Bay of Bengal.", "accessibility": "Located on a scenic hill in Rushikonda, Visakhapatnam. It is easily accessible via the Vizag-Bheemili beach road. A vehicle (car, auto-rickshaw) is required to drive up the ghat road to the temple entrance.", "accommodation": "No major TTD accommodation facilities are available on-site. Numerous private hotels and resorts are located nearby in the Rushikonda area and across Visakhapatnam.", "amenities": "Parking facility at the base of the hill, clean washrooms, a counter for prasadam, and well-maintained temple premises ensuring a serene environment.", "activities": "Worship and Darshan of the Lord, enjoying the peaceful and spiritual atmosphere, photography of the temple's exterior, and soaking in the magnificent coastal views from the hilltop.", "coords": [17.7820, 83.3865], gmapLink: "https://www.google.com/maps/search/?api=1&query=Sri+Venkateswara+Swamy+Konda,Rushikonda,Visakhapatnam" }
+            ],
+            restaurants: {
+                highRange: [
+                    { name: "Sea Inn - The Park", rating: 4.8, image: "https://i.ibb.co/rG6yCBnT/bamboo-bay-01.jpg", shortDesc: "Fine-dining with stunning sea views.", special: "Fresh seafood, especially grilled fish." },
+                    { name: "Mekong - Green Park", rating: 4.7, image: "https://i.ibb.co/fz8sh1KK/caption.jpg", shortDesc: "Pan-Asian restaurant with authentic flavors.", special: "Elaborate Dim Sum platters and Thai Green Curry." },
+                    { name: "Samsgriddle", rating: 4.6, image: "https://i.ibb.co/KYKRG6x/foodi.jpg", shortDesc: "Popular spot for gourmet burgers and steaks.", special: "High-quality American diner food." }
+                ],
+                midRange: [
+                    { name: "Raju Gari Dhaba", rating: 4.5, image: "https://i.ibb.co/2RgqtNN/b22635f908bcb4c7563165e3bedd9a37.jpg", "shortDesc": "A popular spot for authentic Andhra cuisine.", "special": "Spicy Bamboo Chicken and flavorful biryanis." },
+                    { name: "Barbeque Nation", rating: 4.4, image: "https://i.ibb.co/NdS5ncN8/service1.webp", "shortDesc": "Live on-the-table grills and buffet.", "special": "Interactive dining with unlimited starters." },
+                    { name: "Daspalla Executive Court", rating: 4.3, image: "https://i.ibb.co/2Yy9rZh0/pexels-chanwalrus-941861.jpg", "shortDesc": "Multi-cuisine restaurant known for its buffets.", "special": "Great variety for groups and families." }
+                ],
+                affordable: [
+                    { name: "Sri Sairam Parlour", rating: 4.6, image: "https://i.ibb.co/RTRH1wHH/20190127-125845-largejpg.jpg", "shortDesc": "A legendary vegetarian restaurant.", "special": "Famous for its South Indian tiffins and meals." },
+                    { name: "GVD Tiffins (Venkatadri Vantillu)", rating: 4.6, image: "https://i.ibb.co/VYLXS58j/facade-of-the-restaurant.jpg", "shortDesc": "Iconic, no-frills spot for quick South Indian tiffins.", "special": "Ghee Karam Idli and a wide variety of crispy dosas." },
+                    { name: "Zeeshan Restaurant", rating: 4.4, image: "https://i.ibb.co/pjxJFR3c/484027522-1223362313130463-1656478824678178409-n.jpg", "shortDesc": "A go-to place for delicious and affordable biryani.", "special": "Flavorful Hyderabadi Dum Biryani and grilled chicken." }
+                ]
+            },
+            stays: [
+                { name: "Luxury Hotels", icon: "star", examples: [{name: "The Park Visakhapatnam", rating: 4.8}, {name: "Novotel Varun Beach", rating: 4.7}, {name: "Radisson Blu Resort", rating: 4.6}, {name: "Welcomhotel Devee Grand Bay", rating: 4.5}] },
+                { name: "Boutique Hotels", icon: "building-2", examples: [{name: "Four Points by Sheraton", rating: 4.5}, {name: "The Gateway Hotel", rating: 4.4}, {name: "Fairfield by Marriott", rating: 4.4}, {name: "Hotel Green Park", rating: 4.3}] },
+                { name: "Budget Stays", icon: "wallet", examples: [{name: "Ginger Visakhapatnam", rating: 4.2}, {name: "Hotel Winsar Park", rating: 4.1}, {name: "Keys Select by Lemon Tree", rating: 4.0}, {name: "Hotel Supreme", rating: 3.9}] }
+            ],
+            shopping: [
+                { "name": "CMR Central", "rating": 4.5, "image": "https://i.ibb.co/zVJ6b9Bn/cmr-central-mall.jpg", "desc": "One of the most popular malls with a wide range of brands, a food court, and a cinema.", gmapLink: "https://www.google.com/maps/search/?api=1&query=CMR+Central,Visakhapatnam" },
+                { "name": "Jagadamba Centre", "rating": 4.3, "image": "https://i.ibb.co/xKNJbbJY/1459636-clock-tower.jpg", "desc": "A bustling commercial hub known for its movie theaters and numerous clothing stores.", gmapLink: "https://www.google.com/maps/search/?api=1&query=Jagadamba+Centre,Visakhapatnam" },
+                { "name": "Purna Market", "rating": 4.2, "image": "https://i.ibb.co/SXVyc0zv/purna-market-6222760.webp", "desc": "A large supermarket that also offers a variety of clothing and household items.", gmapLink: "https://www.google.com/maps/search/?api=1&query=Purna+Market,Visakhapatnam" }
+            ],
+            hangouts: [
+               { "name": "V-Hangout", "rating": 4.5, "image": "https://i.ibb.co/S7xjZcFX/V-hang-out-web.jpg", "desc": "A trendy outdoor cafe near Rushikonda with a breezy, relaxed vibe and great food.", gmapLink: "https://www.google.com/maps/search/?api=1&query=V-Hangout,Visakhapatnam" },
+               { "name": "Gypsy Cafe & Resto", "rating": 4.4, "image": "https://i.ibb.co/TMZp670n/gypsy-resto-cafe-beach-road-visakhapatnam.png", "desc": "A cozy cafe known for its artistic decor and continental menu, perfect for long conversations.", gmapLink: "https://www.google.com/maps/search/?api=1&query=Gypsy+Cafe+%26+Resto,Visakhapatnam" },
+               { "name": "Plot 17", "rating": 4.3, "image": "https://i.ibb.co/N2hGv9Vn/febd007289a16463f7c3d554b79ea377.jpg", "desc": "A popular lounge and bar with a lively atmosphere, music, and a good selection of drinks.", gmapLink: "https://www.google.com/maps/search/?api=1&query=Plot+17,Visakhapatnam" },
+               { "name": "FSM (Fun, Social, Magic)", "rating": 4.6, "image": "https://i.ibb.co/Kc75RNth/fsm-cafe-waltair-uplands-visakhapatnam-home-delivery-restaurants-4jy1fjf.jpg", "desc": "A vibrant restro-bar with a unique menu, often featuring live music and events.", gmapLink: "https://www.google.com/maps/search/?api=1&query=FSM+Fun+Social+Magic,Visakhapatnam" },
+               { "name": "A Square Go Karting", "rating": 4.2, "image": "https://i.ibb.co/whzMky5T/a-square-gokarting-vellanki-visakhapatnam-amusement-parks-sap0o9ftmt.jpg", "desc": "An exciting go-karting track for an adrenaline-filled day out with friends.", gmapLink: "https://www.google.com/maps/search/?api=1&query=A+Square+Go+Karting,Visakhapatnam" },
+               { "name": "Vizag Drive-in", "rating": 4.1, "image": "https://i.ibb.co/r2YJrcn5/the-vizag-drive-in.jpg", "desc": "A modern drive-in with multiple food stalls offering a variety of cuisines in a casual setting.", gmapLink: "https://www.google.com/maps/search/?api=1&query=Vizag+Drive-in,Visakhapatnam" }
+            ],
+            theatres: [
+                { name: "INOX Varun Beach", gmapLink: "https://www.google.com/maps/search/?api=1&query=INOX+Varun+Beach,Visakhapatnam" },
+                { name: "INOX Chitralayaa Mall", gmapLink: "https://www.google.com/maps/search/?api=1&query=INOX+Chitralayaa+Mall,Visakhapatnam" },
+                { name: "Jagadamba Cinema", gmapLink: "https://www.google.com/maps/search/?api=1&query=Jagadamba+Cinema,Visakhapatnam" },
+                { name: "Kameswari & Kinnera Theaters", gmapLink: "https://www.google.com/maps/search/?api=1&query=Kameswari+Kinnera+Theaters,Visakhapatnam" },
+                { name: "Melody Theatre", gmapLink: "https://www.google.com/maps/search/?api=1&query=Melody+Theatre,Visakhapatnam" },
+                { name: "Sangam Sarat Theatres", gmapLink: "https://www.google.com/maps/search/?api=1&query=Sangam+Sarat+Theatres,Visakhapatnam" },
+                { name: "Sri Leela Mahal Theatre", gmapLink: "https://www.google.com/maps/search/?api=1&query=Sri+Leela+Mahal+Theatre,Visakhapatnam" },
+                { name: "Urvasi Theatre", gmapLink: "https://www.google.com/maps/search/?api=1&query=Urvasi+Theatre,Visakhapatnam" },
+                { name: "Sri Kanya Theatre", gmapLink: "https://www.google.com/maps/search/?api=1&query=Sri+Kanya+Theatre,Visakhapatnam" }
+            ]
+        };
+
+        // Data for the website - Telugu
+        const tourismData_te = {
+            places: [
+                { name: "రామకృష్ణ బీచ్", category: "Beaches", rating: 4.5, image: "https://i.ibb.co/Xx06cBWd/dji-fly-20240105-153110-708-1704514124071-photo.webp", history: "రామకృష్ణ మిషన్ ఆశ్రమం పేరు మీద ఈ బీచ్ కు ఆ పేరు వచ్చింది, ఇది వైజాగ్ సామాజిక జీవితానికి కేంద్రంగా ఉంది.", attractions: "ఐఎన్ఎస్ కురుసుర సబ్మెరైన్ మ్యూజియం, టియు-142 ఎయిర్క్రాఫ్ట్ మ్యూజియం, విక్టరీ ఎట్ సీ మెమోరియల్, కాళీ ఆలయం.", accessibility: "ప్రజా రవాణా ద్వారా సులభంగా చేరుకోవచ్చు, నగరం నడిబొడ్డున ఉంది.", accommodation: "బీచ్ రోడ్డులో బడ్జెట్ నుండి లగ్జరీ వరకు అనేక హోటళ్లు ఉన్నాయి.", amenities: "ఫుడ్ స్టాల్స్, కూర్చునే ప్రదేశాలు, పబ్లిక్ రెస్ట్‌రూమ్‌లు.", activities: "సాయంత్రం షికార్లు, స్ట్రీట్ ఫుడ్ రుచి చూడటం, మ్యూజియంలను సందర్శించడం.", coords: [17.7107, 83.3253], gmapLink: "https://www.google.com/maps/search/?api=1&query=Ramakrishna+Beach,Visakhapatnam" },
+                { name: "యారాడ బీచ్", category: "Beaches", rating: 4.7, image: "https://i.ibb.co/9mWWRcn8/IMG-2994.jpg", history: "వాణిజ్యీకరణకు పెద్దగా గురికాని ప్రశాంతమైన తీర ప్రాంతం.", attractions: "బంగారు ఇసుక, స్పష్టమైన నీరు, చుట్టూ కొండలు.", accessibility: "ప్రైవేట్ వాహనం లేదా టాక్సీ ద్వారా ఉత్తమంగా చేరుకోవచ్చు; రహదారిలో ఒక సుందరమైన ఘాట్ విభాగం ఉంటుంది.", accommodation: "సమీపంలో పరిమిత ఎంపికలు; చాలా మంది సందర్శకులు ప్రధాన నగరంలో ఉంటారు.", amenities: "చిరుతిండి మరియు పానీయాల కోసం కొన్ని చిన్న దుకాణాలు.", activities: "సన్ బాతింగ్, ఫోటోగ్రఫీ, పిక్నిక్‌లు, ప్రశాంతమైన ప్రకృతి దృశ్యాన్ని ఆస్వాదించడం.", coords: [17.6528, 83.2847], gmapLink: "https://www.google.com/maps/search/?api=1&query=Yarada+Beach,Visakhapatnam" },
+                { name: "రుషికొండ బీచ్", category: "Beaches", rating: 4.6, image: "https://i.ibb.co/mV25nbdN/Untitled-design-25-2-png.webp", history: "దాని సహజ సౌందర్యాన్ని కాపాడుకుంటూ ఒక ప్రధాన నీటి క్రీడల కేంద్రంగా అభివృద్ధి చేయబడింది.", attractions: "బంగారు ఇసుక, స్పష్టమైన నీరు, నీటి క్రీడల సౌకర్యాలు.", accessibility: "నగర కేంద్రం నుండి సుమారు 8 కిలోమీటర్ల దూరంలో, రహదారి ద్వారా బాగా అనుసంధానించబడి ఉంది.", accommodation: "అనేక రిసార్ట్‌లు మరియు హోటళ్లు బీచ్‌లోనే ఉన్నాయి.", amenities: "రెస్టారెంట్లు, బట్టలు మార్చుకునే గదులు, వాటర్ స్పోర్ట్స్ ఆపరేటర్లు.", activities: "జెట్ స్కీయింగ్, సర్ఫింగ్, స్పీడ్ బోటింగ్, స్విమ్మింగ్.", coords: [17.7828, 83.3875], gmapLink: "https://www.google.com/maps/search/?api=1&query=Rushikonda+Beach,Visakhapatnam" },
+                { name: "తెన్నేటి పార్క్", category: "Beaches", rating: 4.4, image: "https://i.ibb.co/1fYpmDGX/Your-paragraph-text-30-png.webp", history: "నగరంలోని పురాతన పార్కులలో ఒకటి, తీరం వెంబడి పచ్చని ప్రదేశాన్ని అందిస్తుంది.", attractions: "ప్రత్యేకమైన రాతి నిర్మాణాలు, బంగాళాఖాతం యొక్క కొండ చరియల నుండి వీక్షణలు.", accessibility: "ఆర్కే బీచ్ మరియు కైలాసగిరి మధ్య ప్రధాన బీచ్ రోడ్డులో ఉంది.", accommodation: "బీచ్ రోడ్డు వెంబడి చాలా హోటళ్లు అందుబాటులో ఉన్నాయి.", amenities: "బాగా నిర్వహించబడిన నడక మార్గాలు, కూర్చునే ప్రదేశాలు.", activities: "ఫోటోగ్రఫీ, విశ్రాంతి, సముద్ర వీక్షణలను ఆస్వాదించడం.", coords: [17.733, 83.344], gmapLink: "https://www.google.com/maps/search/?api=1&query=Tenneti+Park,Visakhapatnam" },
+                { name: "భీమిలి బీచ్", category: "Beaches", rating: 4.3, image: "https://i.ibb.co/qLcVR7Mv/20707750984-00f5bf8253-h.jpg", history: "17వ శతాబ్దపు డచ్ స్థావరం, కోట మరియు స్మశానవాటిక అవశేషాలతో ఉంది.", attractions: "చారిత్రాత్మక డచ్ స్మశానవాటిక, పాత లైట్‌హౌస్, గోస్తనీ నది మరియు సముద్రం సంగమం.", accessibility: "వైజాగ్ నుండి సుమారు 24 కిలోమీటర్ల దూరంలో ఉంది, ఒక సుందరమైన బీచ్ రోడ్డు ద్వారా అనుసంధానించబడింది.", accommodation: "కొన్ని రిసార్ట్‌లు మరియు అతిథి గృహాలు అందుబాటులో ఉన్నాయి.", amenities: "స్థానిక తినుబండారాలు, పార్కులు.", activities: "చారిత్రక శిధిలాలను అన్వేషించడం, నీటి క్రీడలు, ప్రశాంతమైన నడకలు.", coords: [17.892, 83.454], gmapLink: "https://www.google.com/maps/search/?api=1&query=Bheemili+Beach,Visakhapatnam" },
+                { name: "లాసన్స్ బే బీచ్", category: "Beaches", rating: 4.2, image: "https://i.ibb.co/S8zJ0BV/lawson-s-bay-beach-vizag-tourism-holidays-closed-on-timings.jpg", history: "నగర తీరప్రాంతంలో ప్రశాంతమైన భాగం, సాంప్రదాయకంగా స్థానిక మత్స్యకారులు ఉపయోగిస్తారు.", attractions: "ప్రశాంతమైన అలలు, సుందరమైన అందం, తక్కువ రద్దీ వాతావరణం.", accessibility: "ఆర్కే బీచ్ ప్రక్కనే, సులభంగా చేరుకోవచ్చు.", accommodation: "ఆర్కే బీచ్ ప్రాంతంలోనివే.", amenities: "స్థానిక ఆహార విక్రేతలు.", activities: "స్విమ్మింగ్, ఉదయం నడక, విశ్రాంతి.", coords: [17.724, 83.336], gmapLink: "https://www.google.com/maps/search/?api=1&query=Lawson's+Bay+Beach,Visakhapatnam" },
+                { name: "కైలాసగిరి", category: "Hills & Viewpoints", rating: 4.8, image: "https://i.ibb.co/ymBr3rs0/kailasagiri-visakhapatnam-andhra-pradesh-attr-about.jpg", history: "VUDA చే ఒక ప్రధాన పర్యాటక ప్రదేశంగా అభివృద్ధి చేయబడింది, 2003లో 'ఉత్తమ పర్యాటక ప్రదేశం' అవార్డు పొందింది.", attractions: "భారీ శివ-పార్వతి విగ్రహాలు, పూల గడియారం, టాయ్ ట్రైన్, రోప్‌వే.", accessibility: "రహదారి ద్వారా మరియు తెన్నేటి పార్క్ నుండి రోప్‌వే ద్వారా చేరుకోవచ్చు.", accommodation: "కొండపై వసతి లేదు; సమీప ఎంపికలు నగరంలో ఉన్నాయి.", amenities: "రెస్టారెంట్లు, వ్యూపాయింట్లు, పిల్లల కోసం ఆట స్థలాలు.", activities: "రోప్‌వే ప్రయాణం, టాయ్ ట్రైన్ ప్రయాణం, విస్తృత దృశ్యాలను ఆస్వాదించడం.", coords: [17.746, 83.342], gmapLink: "https://www.google.com/maps/search/?api=1&query=Kailasagiri,Visakhapatnam" },
+                { name: "డాల్ఫిన్స్ నోస్", category: "Hills & Viewpoints", rating: 4.6, image: "https://i.ibb.co/pjbz9xbj/091e402f9985a72ec4b38924f3000cc6.jpg", history: "శతాబ్దాలుగా ఒక ముఖ్యమైన మైలురాయి, 1957 నుండి ఓడలకు మార్గనిర్దేశం చేసే లైట్‌హౌస్‌తో.", attractions: "లైట్‌హౌస్, నౌకాశ్రయం మరియు యారాడ బీచ్ యొక్క విస్తృత దృశ్యాలు.", accessibility: "ఒక వంకర రహదారి ద్వారా చేరుకోవచ్చు; ప్రైవేట్ వాహనం లేదా టాక్సీ అవసరం.", accommodation: "ఏదీ లేదు; ఇది ఒక వ్యూపాయింట్.", amenities: "బేస్ వద్ద చిన్న దుకాణాలు.", activities: "ఫోటోగ్రఫీ, నౌకాశ్రయంలోకి ప్రవేశించే ఓడల దృశ్యాన్ని ఆస్వాదించడం.", coords: [17.675, 83.295], gmapLink: "https://www.google.com/maps/search/?api=1&query=Dolphin's+Nose,Visakhapatnam" },
+                { name: "రాస్ హిల్ చర్చ్", category: "Hills & Viewpoints", rating: 4.5, image: "https://i.ibb.co/qLSVVsKH/ross-hill-vizag-toursim-entry-fee-timings-holidays-reviews-header.jpg", history: "వైజాగ్‌లోని మత సామరస్యానికి ప్రతీకగా నిలిచే మూడు కొండలలో ఒకటి, ప్రక్కనే ఉన్న కొండలపై మసీదు మరియు ఆలయం ఉన్నాయి.", attractions: "చర్చి, కాథలిక్ చిహ్నాలతో కూడిన మార్గం, మరియు విస్తృత దృశ్యాలు.", accessibility: "కొండపైకి ఒక వంకర రహదారి దారితీస్తుంది, వాహనాల ద్వారా చేరుకోవచ్చు.", accommodation: "ఏదీ లేదు.", amenities: "ఏదీ లేదు.", activities: "మాస్‌కు హాజరు కావడం, ధ్యానం, పోర్ట్ వీక్షణలను ఆస్వాదించడం.", coords: [17.690, 83.284], gmapLink: "https://www.google.com/maps/search/?api=1&query=Ross+Hill+Church,Visakhapatnam" },
+                { name: "ఐఎన్ఎస్ కురుసుర సబ్మెరైన్ మ్యూజియం", category: "Museums & History", rating: 4.7, image: "https://i.ibb.co/8gdy0yGR/INS-Kursura-S20.jpg", history: "సోవియట్ నిర్మిత సబ్మెరైన్, ఇది భారత నౌకాదళానికి 31 సంవత్సరాలు సేవలు అందించింది, 1971 యుద్ధంలో కీలక పాత్ర పోషించింది.", attractions: "సబ్మెరైన్ లోపలి భాగం, టార్పెడోలు, కంట్రోల్ రూమ్‌లు.", accessibility: "ఆర్కే బీచ్‌లో ఉంది, సులభంగా చేరుకోవచ్చు.", accommodation: "వర్తించదు", amenities: "గైడెడ్ టూర్లు, సావనీర్ దుకాణం.", activities: "సబ్మెరైన్‌ను అన్వేషించడం, నౌకాదళ చరిత్ర గురించి తెలుసుకోవడం.", coords: [17.712, 83.326], gmapLink: "https://www.google.com/maps/search/?api=1&query=INS+Kurusura+Submarine+Museum,Visakhapatnam" },
+                { name: "విశాఖ మ్యూజియం", category: "Museums & History", rating: 4.3, image: "https://i.ibb.co/hxjCgZ9z/Visakha-Museum-img1-0.jpg", history: "150 ఏళ్ల నాటి డచ్ బంగ్లాలో ఉంది, ఇది ఈ ప్రాంతం యొక్క చారిత్రక సంపదలను భద్రపరుస్తుంది.", attractions: "పురాతన ఆయుధాలు, నాణేలు, పట్టు దుస్తులు, యుద్ధనౌకల నమూనాలు.", accessibility: "బీచ్ రోడ్డులో, సబ్మెరైన్ మ్యూజియం దగ్గర ఉంది.", accommodation: "వర్తించదు", amenities: "వివరణలతో కూడిన ప్రదర్శనలు.", activities: "విశాఖపట్నం చరిత్ర మరియు సంస్కృతి గురించి తెలుసుకోవడం.", coords: [17.712, 83.327], gmapLink: "https://www.google.com/maps/search/?api=1&query=Visakha+Museum,Visakhapatnam" },
+                { name: "తొట్లకొండ బౌద్ధ సముదాయం", category: "Museums & History", rating: 4.6, image: "https://i.ibb.co/PzMJ5wFr/29af1007fa44ad54bf5a957bcd10f2fb-1000x1000.png", history: "క్రీ.పూ. 2వ శతాబ్దం మరియు క్రీ.శ. 2వ శతాబ్దం మధ్య బౌద్ధమతానికి ప్రధాన కేంద్రంగా వర్ధిల్లింది.", attractions: "స్థూపాలు, విహారాలు, సమ్మేళన మందిరం, అద్భుతమైన సముద్ర వీక్షణలు.", accessibility: "వైజాగ్-భీమిలి రహదారికి దూరంగా ఒక కొండపై ఉంది, వాహనం అవసరం.", accommodation: "ఏదీ లేదు.", amenities: "సమాచార ఫలకాలు, నడక మార్గాలు.", activities: "శిధిలాలను అన్వేషించడం, ధ్యానం, ప్రశాంతమైన వాతావరణాన్ని ఆస్వాదించడం.", coords: [17.830, 83.424], gmapLink: "https://www.google.com/maps/search/?api=1&query=Thotlakonda+Buddhist+Complex,Visakhapatnam" },
+                { name: "టియు-142 ఎయిర్క్రాఫ్ట్ మ్యూజియం", category: "Museums & History", rating: 4.6, image: "https://i.ibb.co/B2jcnrWk/aircraft-museum-visakhapatnam-andhra-pradesh-1-attr-hero.jpg", history: "టుపోలెవ్ టియు-142ఎం 2017లో మ్యూజియంగా మార్చబడటానికి ముందు భారత నౌకాదళానికి 29 సంవత్సరాలు సేవలు అందించింది.", attractions: "విమానం, ఫ్లైట్ సిమ్యులేటర్, ప్రదర్శనశాల.", accessibility: "ఆర్కే బీచ్‌లో, సబ్మెరైన్ మ్యూజియం ఎదురుగా ఉంది.", accommodation: "వర్తించదు", amenities: "గైడెడ్ టూర్లు, సావనీర్ దుకాణం.", activities: "విమానాన్ని అన్వేషించడం, ఫ్లైట్ సిమ్యులేటర్‌ను అనుభవించడం.", coords: [17.712, 83.3275], gmapLink: "https://www.google.com/maps/search/?api=1&query=TU-142+Aircraft+Museum,Visakhapatnam" },
+                { name: "బొర్రా గుహలు", category: "Nature & Wildlife", rating: 4.8, image: "https://i.ibb.co/jkNJRDGB/Bcave07.jpg", history: "1807లో కనుగొనబడింది, ఇవి భారతదేశంలోని అత్యంత లోతైన గుహలలో ఒకటి.", attractions: "స్టాలక్టైట్లు మరియు స్టాలగ్మైట్లు, సహజంగా ఏర్పడిన శివలింగం.", accessibility: "అరకు లోయలో ఉంది, రహదారి మరియు రైలు ద్వారా చేరుకోవచ్చు.", accommodation: "అరకు లోయలో రిసార్ట్‌లు మరియు హోటళ్లు అందుబాటులో ఉన్నాయి.", amenities: "గుహల లోపల లైటింగ్, బయట ఫుడ్ స్టాల్స్.", activities: "గుహ అన్వేషణ, ట్రెక్కింగ్.", coords: [18.280, 83.040], gmapLink: "https://www.google.com/maps/search/?api=1&query=Borra+Caves,Andhra+Pradesh" },
+                { name: "ఇందిరా గాంధీ జూలాజికల్ పార్క్", category: "Nature & Wildlife", rating: 4.4, image: "https://i.ibb.co/60N7Yy8r/e5efcc6f507146060750a2e9ccd0a147-1000x1000.jpg" , history: "1977లో కంబాలకొండ రిజర్వ్ ఫారెస్ట్‌లో స్థాపించబడింది.", attractions: "సహజ ఆవరణలలో 80కి పైగా జాతుల జంతువులు, పక్షులు మరియు సరీసృపాలు.", accessibility: "భీమిలి వైపు జాతీయ రహదారిపై ఉంది.", accommodation: "ఏదీ లేదు.", amenities: "మినీ-ట్రైన్, ఫుడ్ కోర్ట్, బ్యాటరీతో నడిచే వాహనాలు.", activities: "వన్యప్రాణులను చూడటం, సఫారీ రైడ్‌లు, పిక్నిక్‌లు.", coords: [17.765, 83.345], gmapLink: "https://www.google.com/maps/search/?api=1&query=Indira+Gandhi+Zoological+Park,Visakhapatnam" },
+                { name: "కంబాలకొండ వన్యప్రాణుల అభయారణ్యం", category: "Nature & Wildlife", rating: 4.2, image: "https://i.ibb.co/bMjQQX8q/kambalakonda-eco-tourism-park-yendada-visakhapatnam-parks-6q8ua75wcd.jpg", history: "1970 నుండి ఒక రిజర్వ్ ఫారెస్ట్, ఇది పొడి సతత హరిత అటవీ పర్యావరణ వ్యవస్థ.", attractions: "భారతీయ చిరుత మరియు మచ్చల జింకలతో సహా విభిన్న వృక్షజాలం మరియు జంతుజాలం.", accessibility: "నగరం దగ్గర, జూలాజికల్ పార్క్ వెనుక ఉంది.", accommodation: "బుకింగ్ కోసం ఫారెస్ట్ కాటేజీలు అందుబాటులో ఉన్నాయి.", amenities: "ట్రెక్కింగ్ ట్రైల్స్, బోటింగ్ సౌకర్యాలు.", activities: "ట్రెక్కింగ్, పక్షులను చూడటం, బోటింగ్.", coords: [17.775, 83.325], gmapLink: "https://www.google.com/maps/search/?api=1&query=Kambalakonda+Wildlife+Sanctuary,Visakhapatnam" }
+            ],
+            temples: [
+              { "name": "సింహాచలం ఆలయం", "rating": 4.9, "image": "https://i.ibb.co/p6qf2b9q/Varaha-Lakshmi-Narasimha-temple-in-Simhachalam.jpg" , "history": "11వ శతాబ్దానికి చెందిన శాసనాలతో కూడిన ఒక పురాతన మరియు ప్రముఖ వైష్ణవ పుణ్యక్షేత్రం. ఈ ఆలయాన్ని తూర్పు గంగ మరియు విజయనగర సామ్రాజ్యాలు పోషించాయి. పురాణాల ప్రకారం, దీనిని మొదట ప్రహ్లాదుడు నరసింహ స్వామి గౌరవార్థం నిర్మించాడు. ప్రధాన విగ్రహం అక్షయ తృతీయ రోజున తప్ప, ఏడాది పొడవునా గంధం ('చందనం') మందపాటి పొరతో కప్పబడి ఉంటుంది.", "attractions": "ప్రత్యేకమైన నిర్మాణ శైలి కళింగ మరియు చాళుక్య సంప్రదాయాల మిశ్రమం. అక్షయ తృతీయ రోజున కేవలం 12 గంటల పాటు లభించే 'నిజరూప దర్శనం' (దేవుని నిజ స్వరూపం) ప్రధాన ఆకర్షణ. నివారణ శక్తులు ఉన్నాయని నమ్మే 'కప్ప స్తంభం' భక్తులకు మరో ప్రధాన ఆకర్షణ.", "accessibility": "నగర కేంద్రం నుండి సుమారు 16 కిలోమీటర్ల దూరంలో సింహాచలం కొండపై ఉంది. ఇది ఒక ప్రత్యేక ఘాట్ రోడ్డు ద్వారా బాగా అనుసంధానించబడి ఉంది, కొండ పాదాల నుండి తరచుగా నగర బస్సు సేవలు (APSRTC) మరియు ప్రైవేట్ వాహనాలు నడుస్తాయి.", "accommodation": "దేవస్థానం నడిపే అతిథి గృహాలు మరియు చౌల్టరీలు ఆలయ సముదాయం దగ్గర సరసమైన వసతి ఎంపికలను అందిస్తాయి. ముఖ్యంగా పండుగ సీజన్లలో ఈ సౌకర్యాలను ముందుగానే బుక్ చేసుకోవడం మంచిది.", "amenities": "సౌకర్యాలలో ఉచిత భోజన పంపిణీ (అన్నదానం), తలనీలాలు సమర్పించే కేంద్రాలు (కల్యాణకట్ట), వస్తువులను భద్రపరచడానికి క్లోక్‌రూమ్‌లు, మరియు ప్రసిద్ధ 'పులిహోర' ప్రసాదం అమ్మే బహుళ కౌంటర్లు ఉన్నాయి.", "activities": "ప్రధాన కార్యాచరణ స్వామివారి దర్శనం. భక్తులు వివిధ రోజువారీ మరియు వారపు ఆచారాలలో పాల్గొంటారు, కప్ప స్తంభం వద్ద నైవేద్యాలు సమర్పిస్తారు, మరియు వార్షిక 'చందనోత్సవం' పండుగలో పాల్గొంటారు.", "coords": [17.766, 83.250], gmapLink: "https://www.google.com/maps/search/?api=1&query=Simhachalam+Temple,Visakhapatnam" },
+              { "name": "శ్రీ కనక మహాలక్ష్మి ఆలయం", "rating": 4.8, "image": "https://i.ibb.co/hRrvTD8W/sri-kanaka-mahalakshmi-temple-vizag-tourism-entry-fee-timings-holidays-reviews-header.jpg", "history": "విశాఖపట్నం యొక్క సంరక్షక దేవతగా ('గ్రామదేవత') పరిగణించబడుతుంది. స్థానిక కథనం ప్రకారం, విగ్రహం ఒక బావిలో కనుగొనబడింది మరియు 1912లో దాని ప్రస్తుత ప్రదేశంలో ప్రతిష్టించబడింది. దేవత తన గర్భగుడిపై పైకప్పు లేకుండా ఉండాలని కోరుకుందని నమ్ముతారు.", "attractions": "అత్యంత ప్రత్యేకమైన లక్షణం పైకప్పు లేని గర్భగుడి, ఇది భక్తులు దేవతను ఆరుబయట చూడటానికి అనుమతిస్తుంది. భక్తులు స్వయంగా 'అభిషేకం' చేయడానికి అనుమతించే విగ్రహం యొక్క ప్రాప్యత ఒక ముఖ్యమైన ఆకర్షణ.", "accessibility": "పాత పట్టణంలోని రద్దీగా ఉండే బురుజుపేట ప్రాంతంలో కేంద్రంగా ఉంది. రద్దీగా ఉండే మార్కెట్‌లో దాని స్థానం కారణంగా ఆటో-రిక్షాలు, నగర బస్సులు మరియు ప్రైవేట్ వాహనాల ద్వారా సులభంగా చేరుకోవచ్చు, అయితే ఈ ప్రాంతం రద్దీగా ఉంటుంది.", "accommodation": "ఆలయం వసతిని అందించదు. అయితే, జగదాంబ సెంటర్ మరియు పూర్ణా మార్కెట్ వంటి చుట్టుపక్కల వాణిజ్య ప్రాంతాలలో విస్తృత శ్రేణి బడ్జెట్ మరియు మధ్య-శ్రేణి హోటళ్లు అందుబాటులో ఉన్నాయి.", "amenities": "ఆలయ పరిసరాలు పూలు, కొబ్బరికాయలు, పాలు మరియు ఇతర పూజా సామగ్రిని విక్రయించే స్టాల్స్‌తో నిండి ఉన్నాయి. ఆలయ ట్రస్ట్ అభిషేకం చేయడానికి క్యూలు మరియు సౌకర్యాలను నిర్వహిస్తుంది.", "activities": "భక్తులు, ముఖ్యంగా మహిళలు, దేవతకు వ్యక్తిగతంగా పాలతో 'అభిషేకం' చేస్తారు. 'మార్గశిర' మాసంలో (నవంబర్-డిసెంబర్) పూజ చాలా పవిత్రమైనదిగా పరిగణించబడుతుంది, ఇది గొప్ప ఉత్సవాలతో జరుపుకుంటారు.", "coords": [17.694, 83.294], gmapLink: "https://www.google.com/maps/search/?api=1&query=Sri+Kanaka+Mahalakshmi+Temple,Visakhapatnam" },
+              { "name": "సంపత్ వినాయగర్ ఆలయం", "rating": 4.7, "image": "https://i.ibb.co/dsV0YnHF/sree-sampath-vinayagar-temple-vizag-tourism-holidays-closed-on-timings.jpg", "history": "వాస్తవానికి 1962లో ప్రతిష్టించబడిన ఈ ఆలయం 1971 ఇండో-పాక్ యుద్ధ సమయంలో అపారమైన ప్రాముఖ్యతను సంతరించుకుంది. ఈ ఆలయంలో ప్రార్థనల తరువాత వినాయకుడి దైవిక జోక్యం పాకిస్తానీ సబ్మెరైన్ పీఎన్ఎస్ ఘాజీని ముంచివేసి, తద్వారా నగరాన్ని రక్షించిందని స్థానికులు విస్తృతంగా నమ్ముతారు.", "attractions": "గణేశుడి విగ్రహం అత్యంత శక్తివంతమైనదిగా పరిగణించబడుతుంది మరియు నగరవాసుల విశ్వాసానికి కేంద్ర బిందువు. 'వినాయక చవితి' పండుగ సందర్భంగా దాని గొప్ప అలంకరణలు మరియు ఉత్సాహభరితమైన వేడుకలకు ఈ ఆలయం ప్రసిద్ధి చెందింది.", "accessibility": "విశాఖపట్నం యొక్క ప్రధాన వాణిజ్య మరియు రవాణా కేంద్రాలలో ఒకటైన ఆసిల్మెట్టలో ప్రధాన ప్రదేశం. ఇది ప్రధాన రహదారిపై ఉంది, ఇది శీఘ్ర సందర్శన కోసం చాలా సులభంగా చేరుకోవచ్చు.", "accommodation": "ఒక ప్రధాన వ్యాపార జిల్లాలో ఉన్నందున, ఈ ప్రాంతం అన్ని బడ్జెట్లకు అనుగుణంగా అనేక హోటళ్లు, లాడ్జీలు మరియు అతిథి గృహాలతో చుట్టుముట్టబడి ఉంది.", "amenities": "ఆలయం 'వాహన పూజ' (కొత్త వాహనాల ఆశీర్వాదం) కోసం సౌకర్యాలను అందిస్తుంది. బయట అనేక స్టాల్స్ పూజా వస్తువులు మరియు 'లడ్డూలు' మరియు 'మోదకాలు' వంటి స్వీట్లను విక్రయిస్తాయి, వీటిని దేవతకు సమర్పిస్తారు.", "activities": "కొత్త వాహనాలకు పూజ చేయడం ఒక ప్రసిద్ధ కార్యాచరణ. చాలా మంది కొత్త వ్యాపారం, ప్రయాణం లేదా వెంచర్ ప్రారంభించే ముందు ఆశీస్సులు కోరడానికి సందర్శిస్తారు. ఈ ఆలయం నగరంలో వినాయక చవితి వేడుకలకు కేంద్రంగా ఉంది.", "coords": [17.722, 83.316], gmapLink: "https://www.google.com/maps/search/?api=1&query=Sampath+Vinayagar+Temple,Visakhapatnam" },
+              { "name": "కాళీ ఆలయం, ఆర్కే బీచ్", "rating": 4.5, "image": "https://i.ibb.co/Myydr6Mq/kali-temple-vizag-india-tourism-history.jpg", "history": "1984లో నగరం యొక్క బెంగాలీ సమాజం నిర్మించిన ఈ ఆలయం కోల్‌కతాలోని ప్రసిద్ధ దక్షిణేశ్వర్ కాళీ ఆలయానికి ఒక చిన్న ప్రతిరూపం. ఇది బఫ్-రంగు ఇసుకరాయితో నిర్మించబడింది, ఇది ఒక విలక్షణమైన మరియు పురాతన రూపాన్ని ఇస్తుంది.", "attractions": "ఆలయం యొక్క క్లిష్టమైన రాతిపని మరియు ప్రత్యేకమైన వాస్తుశిల్పం రద్దీగా ఉండే బీచ్ రోడ్డులో ప్రత్యేకంగా నిలుస్తాయి. ప్రశాంతమైన వాతావరణం ఉల్లాసమైన బీచ్‌కు ఆధ్యాత్మిక ప్రతిరూపాన్ని అందిస్తుంది. కాళీ దేవత యొక్క ప్రధాన విగ్రహం దక్షిణేశ్వర్‌లోని దాని యొక్క ఆకర్షణీయమైన ప్రతిరూపం.", "accessibility": "రామకృష్ణ బీచ్ (ఆర్కే బీచ్) రోడ్డులో ప్రముఖంగా ఉంది, ఇది బీచ్‌ను సందర్శించే ఎవరికైనా తప్పక చూడవలసిన మైలురాయి. ఇది అన్ని రకాల స్థానిక రవాణా ద్వారా సులభంగా చేరుకోవచ్చు.", "accommodation": "ఆలయానికి సొంత వసతి లేదు. అయితే, ఆర్కే బీచ్ యొక్క మొత్తం పొడవునా లగ్జరీ సముద్రానికి ఎదురుగా ఉన్న హోటళ్ల నుండి చిన్న లాడ్జీల వరకు ప్రతి బడ్జెట్‌కు హోటళ్లు ఉన్నాయి.", "amenities": "షూ-కీపింగ్ స్టాండ్ వంటి ప్రాథమిక సౌకర్యాలు అందుబాటులో ఉన్నాయి. ఆలయం వెలుపల బీచ్ రోడ్డులో అనేక విక్రేతలు పూలు, ధూపం మరియు ఇతర నైవేద్యాలను విక్రయిస్తారు.", "activities": "కాళీ దేవతకు ప్రార్థనలు చేయడం, ముఖ్యంగా మంగళవారాలు మరియు శనివారాలు వంటి పవిత్రమైన రోజులలో. చాలా మంది సందర్శకులు ఆలయం యొక్క ప్రశాంతమైన ప్రాంగణంలో ధ్యానం చేయడం లేదా వారి సందర్శనను బీచ్ వెంబడి విశ్రాంతి నడకతో కలపడం ఆనందిస్తారు.", "coords": [17.711, 83.325], gmapLink: "https://www.google.com/maps/search/?api=1&query=Kali+Temple,RK+Beach,Visakhapatnam" },
+              { "name": "ఇస్కాన్ ఆలయం", "rating": 4.6, "image": "https://i.ibb.co/fYbD3Bqq/iskcon-temple-vishakapatnam-andhra-pradesh-2-attr-hero.jpg", "history": "ఒక ఆధునిక ఆధ్యాత్మిక కేంద్రం, ఈ ఆలయం ఎ.సి. భక్తివేదాంత స్వామి ప్రభుపాద స్థాపించిన గ్లోబల్ ఇంటర్నేషనల్ సొసైటీ ఫర్ కృష్ణ కాన్షియస్‌నెస్ (ఇస్కాన్) ఉద్యమంలో భాగం. ఇది నగరంలో వేద విద్య మరియు సంస్కృతికి కేంద్రంగా పనిచేస్తుంది.", "attractions": "ఆలయం దాని అందమైన ఆధునిక వాస్తుశిల్పం, స్వచ్ఛమైన పాలరాయి నిర్మాణం, మరియు శ్రీ శ్రీ రాధా దామోదర్ యొక్క అందంగా అలంకరించబడిన విగ్రహాలకు ప్రశంసించబడింది. ప్రశాంతమైన మరియు విశాలమైన ప్రాంగణంలో ప్రకృతి దృశ్యాలతో కూడిన తోటలు మరియు ప్రసిద్ధ గోవిందాస్ స్వచ్ఛమైన శాఖాహార రెస్టారెంట్ ఉన్నాయి.", "accessibility": "సాగర్ నగర్ ప్రాంతంలో ఉంది, నగరం యొక్క కోర్ నుండి కొద్దిగా దూరంగా ఉంది, కానీ భీమిలి వైపు వెళ్లే సుందరమైన బీచ్ రోడ్డు ద్వారా సులభంగా చేరుకోవచ్చు. ప్రైవేట్ వాహనం లేదా ఆటో-రిక్షా ద్వారా ఉత్తమంగా చేరుకోవచ్చు.", "accommodation": "ఆవరణలో పరిమిత అతిథి గృహ సౌకర్యాలు సాధారణంగా అందుబాటులో ఉంటాయి, తరచుగా ఇస్కాన్ జీవిత సభ్యులు మరియు పోషకులకు ప్రాధాన్యత ఇవ్వబడుతుంది. లభ్యత కోసం ఆలయ పరిపాలనను సంప్రదించడం మంచిది.", "amenities": "ఒక ప్రఖ్యాత స్వచ్ఛమైన శాఖాహార (సాత్విక) రెస్టారెంట్, 'గోవిందాస్', మరియు ఆధ్యాత్మిక పుస్తకాలు (ముఖ్యంగా భగవద్గీత), భక్తి సంగీతం, విగ్రహాలు మరియు ఇతర మతపరమైన వస్తువులను విక్రయించే బహుమతి దుకాణం ఉన్నాయి.", "activities": "ఉత్సాహభరితమైన 'హారతి' వేడుకలకు హాజరు కావడం, 'సంకీర్తన' (సామూహిక జపం)లో పాల్గొనడం, వేద తత్వశాస్త్రంపై ఆధ్యాత్మిక ఉపన్యాసాలు వినడం, మరియు జన్మాష్టమి మరియు రాధాష్టమి వంటి పండుగలను గొప్ప ఉత్సాహంతో జరుపుకోవడం.", "coords": [17.778, 83.375], gmapLink: "https://www.google.com/maps/search/?api=1&query=ISKCON+Temple,Visakhapatnam" },
+              { "name": "శ్రీ వేంకటేశ్వర స్వామి కొండ", "rating": 4.7, "image": "https://i.ibb.co/LXDdGWBj/sri-venkateswara-swamy-konda-temple-visakhapatnam-andhra-pradesh-2-attr-hero.jpg", "history": "ఇది తిరుమల తిరుపతి దేవస్థానములు (టిటిడి) నిర్మించిన ఒక ఆధునిక ఆలయం. ఈ ప్రాంతంలోని భక్తుల కోసం ఒక ముఖ్యమైన ప్రార్థనా స్థలాన్ని అందించడానికి ఇది నిర్మించబడింది మరియు మార్చి 2022లో ప్రతిష్టించబడింది, ఇది విశాఖపట్నంకు కొత్త ఆధ్యాత్మిక మైలురాయిగా మారింది.", "attractions": "శ్రీ వేంకటేశ్వర స్వామి యొక్క ప్రధాన దేవత, సాంప్రదాయ ద్రావిడ ఆలయ వాస్తుశిల్పం, మరియు రుషికొండ బీచ్ మరియు బంగాళాఖాతం యొక్క ఉత్కంఠభరితమైన విస్తృత దృశ్యాలను అందించే అద్భుతమైన కొండపై ఉన్న ప్రదేశం.", "accessibility": "విశాఖపట్నంలోని రుషికొండలోని ఒక సుందరమైన కొండపై ఉంది. వైజాగ్-భీమిలి బీచ్ రోడ్డు ద్వారా సులభంగా చేరుకోవచ్చు. ఆలయ ప్రవేశ ద్వారం వరకు ఘాట్ రోడ్డుపైకి వెళ్లడానికి ఒక వాహనం (కారు, ఆటో-రిక్షా) అవసరం.", "accommodation": "స్థలంలో ప్రధాన టిటిడి వసతి సౌకర్యాలు అందుబాటులో లేవు. రుషికొండ ప్రాంతంలో మరియు విశాఖపట్నం అంతటా అనేక ప్రైవేట్ హోటళ్లు మరియు రిసార్ట్‌లు ఉన్నాయి.", "amenities": "కొండ పాదాల వద్ద పార్కింగ్ సౌకర్యం, శుభ్రమైన వాష్‌రూమ్‌లు, ప్రసాదం కోసం ఒక కౌంటర్, మరియు ప్రశాంతమైన వాతావరణాన్ని నిర్ధారించే బాగా నిర్వహించబడిన ఆలయ ప్రాంగణాలు.", "activities": "స్వామివారి పూజ మరియు దర్శనం, శాంతియుత మరియు ఆధ్యాత్మిక వాతావరణాన్ని ఆస్వాదించడం, ఆలయం యొక్క బాహ్య ఫోటోగ్రఫీ, మరియు కొండపై నుండి అద్భుతమైన తీరప్రాంత వీక్షణలను ఆస్వాదించడం.", "coords": [17.7820, 83.3865], gmapLink: "https://www.google.com/maps/search/?api=1&query=Sri+Venkateswara+Swamy+Konda,Rushikonda,Visakhapatnam" }
+            ],
+            restaurants: {
+                highRange: [
+                    { name: "సీ ఇన్ - ది పార్క్", rating: 4.8, image: "https://i.ibb.co/rG6yCBnT/bamboo-bay-01.jpg", shortDesc: "అద్భుతమైన సముద్ర వీక్షణలతో ఫైన్-డైనింగ్.", special: "తాజా సముద్రపు ఆహారం, ముఖ్యంగా గ్రిల్డ్ చేపలు." },
+                    { name: "మెకాంగ్ - గ్రీన్ పార్క్", rating: 4.7, image: "https://i.ibb.co/fz8sh1KK/caption.jpg", shortDesc: "ప్రామాణికమైన రుచులతో పాన్-ఆసియన్ రెస్టారెంట్.", special: "విస్తృతమైన డిమ్ సమ్ ప్లాటర్లు మరియు థాయ్ గ్రీన్ కర్రీ." },
+                    { name: "సామ్స్‌గ్రిడిల్", rating: 4.6, image: "https://i.ibb.co/KYKRG6x/foodi.jpg", shortDesc: "గౌర్మెట్ బర్గర్లు మరియు స్టీక్స్ కోసం ప్రసిద్ధ ప్రదేశం.", special: "అధిక-నాణ్యత అమెరికన్ డైనర్ ఆహారం." }
+                ],
+                midRange: [
+                    { name: "రాజు గారి ధాబా", rating: 4.5, image: "https://i.ibb.co/2RgqtNN/b22635f908bcb4c7563165e3bedd9a37.jpg", "shortDesc": "ప్రామాణికమైన ఆంధ్ర వంటకాలకు ప్రసిద్ధ ప్రదేశం.", "special": "స్పైసీ బాంబూ చికెన్ మరియు రుచికరమైన బిర్యానీలు." },
+                    { name: "బార్బెక్యూ నేషన్", rating: 4.4, image: "https://i.ibb.co/NdS5ncN8/service1.webp", "shortDesc": "లైవ్ ఆన్-ది-టేబుల్ గ్రిల్స్ మరియు బఫే.", "special": "అపరిమిత స్టార్టర్స్‌తో ఇంటరాక్టివ్ డైనింగ్." },
+                    { name: "దస్పల్లా ఎగ్జిక్యూటివ్ కోర్ట్", rating: 4.3, image: "https://i.ibb.co/2Yy9rZh0/pexels-chanwalrus-941861.jpg", "shortDesc": "దాని బఫేలకు ప్రసిద్ధి చెందిన బహుళ-వంటకాల రెస్టారెంట్.", "special": "సమూహాలు మరియు కుటుంబాల కోసం గొప్ప వైవిధ్యం." }
+                ],
+                affordable: [
+                    { name: "శ్రీ సాయిరాం పార్లర్", rating: 4.6, image: "https://i.ibb.co/RTRH1wHH/20190127-125845-largejpg.jpg", "shortDesc": "ఒక పురాణ శాఖాహార రెస్టారెంట్.", "special": "దాని దక్షిణ భారత టిఫిన్లు మరియు భోజనాలకు ప్రసిద్ధి." },
+                    { name: "జివిడి టిఫిన్స్ (వెంకటాద్రి వంటిల్లు)", rating: 4.6, image: "https://i.ibb.co/VYLXS58j/facade-of-the-restaurant.jpg", "shortDesc": "శీఘ్ర దక్షిణ భారత టిఫిన్ల కోసం ఐకానిక్, నో-ఫ్రిల్స్ స్పాట్.", "special": "నెయ్యి కారం ఇడ్లీ మరియు అనేక రకాల క్రిస్పీ దోసెలు." },
+                    { name: "జీషన్ రెస్టారెంట్", rating: 4.4, image: "https://i.ibb.co/pjxJFR3c/484027522-1223362313130463-1656478824678178409-n.jpg", "shortDesc": "రుచికరమైన మరియు సరసమైన బిర్యానీ కోసం వెళ్ళవలసిన ప్రదేశం.", "special": "రుచికరమైన హైదరాబాదీ దమ్ బిర్యానీ మరియు గ్రిల్డ్ చికెన్." }
+                ]
+            },
+            stays: [
+                { name: "విలాసవంతమైన హోటళ్ళు", icon: "star", examples: [{name: "ది పార్క్ విశాఖపట్నం", rating: 4.8}, {name: "నోవోటెల్ వరుణ్ బీచ్", rating: 4.7}, {name: "రాడిసన్ బ్లూ రిసార్ట్", rating: 4.6}, {name: "వెల్కమ్ హోటల్ దేవీ గ్రాండ్ బే", rating: 4.5}] },
+                { name: "బోటిక్ హోటళ్ళు", icon: "building-2", examples: [{name: "ఫోర్ పాయింట్స్ బై షెరటన్", rating: 4.5}, {name: "ది గేట్‌వే హోటల్", rating: 4.4}, {name: "ఫెయిర్‌ఫీల్డ్ బై మారియట్", rating: 4.4}, {name: "హోటల్ గ్రీన్ పార్క్", rating: 4.3}] },
+                { name: "బడ్జెట్ బసలు", icon: "wallet", examples: [{name: "జింజర్ విశాఖపట్నం", rating: 4.2}, {name: "హోటల్ విన్సర్ పార్క్", rating: 4.1}, {name: "కీస్ సెలెక్ట్ బై లెమన్ ట్రీ", rating: 4.0}, {name: "హోటల్ సుప్రీం", rating: 3.9}] }
+            ],
+            shopping: [
+                { "name": "సిఎంఆర్ సెంట్రల్", "rating": 4.5, "image": "https://i.ibb.co/zVJ6b9Bn/cmr-central-mall.jpg", "desc": "విస్తృత శ్రేణి బ్రాండ్లు, ఫుడ్ కోర్ట్ మరియు సినిమాతో అత్యంత ప్రసిద్ధ మాల్స్‌లో ఒకటి.", gmapLink: "https://www.google.com/maps/search/?api=1&query=CMR+Central,Visakhapatnam" },
+                { "name": "జగదాంబ సెంటర్", "rating": 4.3, "image": "https://i.ibb.co/xKNJbbJY/1459636-clock-tower.jpg", "desc": "దాని సినిమా థియేటర్లు మరియు అనేక బట్టల దుకాణాలకు ప్రసిద్ధి చెందిన ఒక సందడిగా ఉండే వాణిజ్య కేంద్రం.", gmapLink: "https://www.google.com/maps/search/?api=1&query=Jagadamba+Centre,Visakhapatnam" },
+                { "name": "పూర్ణా మార్కెట్", "rating": 4.2, "image": "https://i.ibb.co/SXVyc0zv/purna-market-6222760.webp", "desc": "ఒక పెద్ద సూపర్ మార్కెట్, ఇది అనేక రకాల బట్టలు మరియు గృహోపకరణాలను కూడా అందిస్తుంది.", gmapLink: "https://www.google.com/maps/search/?api=1&query=Purna+Market,Visakhapatnam" }
+            ],
+            hangouts: [
+               { "name": "వి-హ్యాంగౌట్", "rating": 4.5, "image": "https://i.ibb.co/S7xjZcFX/V-hang-out-web.jpg", "desc": "రుషికొండ దగ్గర ఒక అధునాతన అవుట్‌డోర్ కేఫ్, గాలివీచే, రిలాక్స్డ్ వైబ్ మరియు గొప్ప ఆహారంతో.", gmapLink: "https://www.google.com/maps/search/?api=1&query=V-Hangout,Visakhapatnam" },
+               { "name": "జిప్సీ కేఫ్ & రెస్టో", "rating": 4.4, "image": "https://i.ibb.co/TMZp670n/gypsy-resto-cafe-beach-road-visakhapatnam.png", "desc": "దాని కళాత్మక అలంకరణ మరియు కాంటినెంటల్ మెనూకు ప్రసిద్ధి చెందిన ఒక హాయి అయిన కేఫ్, సుదీర్ఘ సంభాషణలకు అనువైనది.", gmapLink: "https://www.google.com/maps/search/?api=1&query=Gypsy+Cafe+%26+Resto,Visakhapatnam" },
+               { "name": "ప్లాట్ 17", "rating": 4.3, "image": "https://i.ibb.co/N2hGv9Vn/febd007289a16463f7c3d554b79ea377.jpg", "desc": "ఒక ప్రసిద్ధ లాంజ్ మరియు బార్, ఉల్లాసమైన వాతావరణం, సంగీతం మరియు మంచి పానీయాల ఎంపికతో.", gmapLink: "https://www.google.com/maps/search/?api=1&query=Plot+17,Visakhapatnam" },
+               { "name": "ఎఫ్‌ఎస్‌ఎం (ఫన్, సోషల్, మ్యాజిక్)", "rating": 4.6, "image": "https://i.ibb.co/Kc75RNth/fsm-cafe-waltair-uplands-visakhapatnam-home-delivery-restaurants-4jy1fjf.jpg", "desc": "ఒక ప్రత్యేకమైన మెనూతో ఒక ఉత్సాహభరితమైన రెస్ట్రో-బార్, తరచుగా ప్రత్యక్ష సంగీతం మరియు ఈవెంట్‌లను కలిగి ఉంటుంది.", gmapLink: "https://www.google.com/maps/search/?api=1&query=FSM+Fun+Social+Magic,Visakhapatnam" },
+               { "name": "ఎ స్క్వేర్ గో కార్టింగ్", "rating": 4.2, "image": "https://i.ibb.co/whzMky5T/a-square-gokarting-vellanki-visakhapatnam-amusement-parks-sap0o9ftmt.jpg", "desc": "స్నేహితులతో అడ్రినలిన్ నిండిన రోజు కోసం ఒక ఉత్తేజకరమైన గో-కార్టింగ్ ట్రాక్.", gmapLink: "https://www.google.com/maps/search/?api=1&query=A+Square+Go+Karting,Visakhapatnam" },
+               { "name": "వైజాగ్ డ్రైవ్-ఇన్", "rating": 4.1, "image": "https://i.ibb.co/r2YJrcn5/the-vizag-drive-in.jpg", "desc": "ఒక ఆధునిక డ్రైవ్-ఇన్, సాధారణ సెట్టింగ్‌లో అనేక రకాల వంటకాలను అందించే బహుళ ఫుడ్ స్టాల్స్‌తో.", gmapLink: "https://www.google.com/maps/search/?api=1&query=Vizag+Drive-in,Visakhapatnam" }
+            ],
+            theatres: [
+                { name: "ఐనాక్స్ వరుణ్ బీచ్", gmapLink: "https://www.google.com/maps/search/?api=1&query=INOX+Varun+Beach,Visakhapatnam" },
+                { name: "ఐనాక్స్ చిత్రాలయ మాల్", gmapLink: "https://www.google.com/maps/search/?api=1&query=INOX+Chitralayaa+Mall,Visakhapatnam" },
+                { name: "జగదాంబ సినిమా", gmapLink: "https://www.google.com/maps/search/?api=1&query=Jagadamba+Cinema,Visakhapatnam" },
+                { name: "కామేశ్వరి & కిన్నెర థియేటర్లు", gmapLink: "https://www.google.com/maps/search/?api=1&query=Kameswari+Kinnera+Theaters,Visakhapatnam" },
+                { name: "మెలోడీ థియేటర్", gmapLink: "https://www.google.com/maps/search/?api=1&query=Melody+Theatre,Visakhapatnam" },
+                { name: "సంగం శరత్ థియేటర్లు", gmapLink: "https://www.google.com/maps/search/?api=1&query=Sangam+Sarat+Theatres,Visakhapatnam" },
+                { name: "శ్రీ లీల మహల్ థియేటర్", gmapLink: "https://www.google.com/maps/search/?api=1&query=Sri+Leela+Mahal+Theatre,Visakhapatnam" },
+                { name: "ఊర్వశి థియేటర్", gmapLink: "https://www.google.com/maps/search/?api=1&query=Urvasi+Theatre,Visakhapatnam" },
+                { name: "శ్రీ కన్య థియేటర్", gmapLink: "https://www.google.com/maps/search/?api=1&query=Sri+Kanya+Theatre,Visakhapatnam" }
+            ]
+        };
+        
+        // --- FULL JAVASCRIPT LOGIC ---
+        document.addEventListener('DOMContentLoaded', () => {
+            const elements = {
+                placesGrid: document.getElementById('places-grid'),
+                templesGrid: document.getElementById('temples-grid'),
+                restaurantsContainer: document.getElementById('restaurants-container'),
+                shoppingGrid: document.getElementById('shopping-grid'),
+                hangoutsGrid: document.getElementById('hangouts-grid'),
+                theatresGrid: document.getElementById('theatres-grid'),
+                staysGrid: document.getElementById('stays-grid'),
+                tabsContainer: document.getElementById('tabs-container'),
+                modal: document.getElementById('details-modal'),
+                weatherWidget: document.getElementById('weather-widget'),
+                galleryGrid: document.getElementById('gallery-grid'),
+                itineraryOutput: document.getElementById('itinerary-output'),
+                generateItineraryBtn: document.getElementById('generate-itinerary-btn'),
+                searchBar: document.getElementById('search-bar'),
+                langToggle: document.getElementById('lang-toggle'),
+                themeToggle: document.getElementById('theme-toggle'),
+                liveClock: document.getElementById('live-clock'),
+                calculateBudgetBtn: document.getElementById('calculate-budget-btn'),
+                budgetResult: document.getElementById('budget-result')
+            };
+            
+            let currentLanguage = 'en';
+            let currentData = tourismData_en;
+
+            const translatePage = () => {
+                const lang = currentLanguage;
+                document.querySelectorAll('[data-lang-key]').forEach(el => {
+                    const key = el.dataset.langKey;
+                    const translation = translations[lang][key];
+                    if (translation) {
+                        if (el.tagName === 'INPUT' && el.type === 'search') {
+                            el.placeholder = translation;
+                        } else {
+                            el.innerHTML = translation;
+                        }
+                    }
+                });
+                // Re-render all dynamic components with the new language data
+                setupTabs();
+                renderPlaces();
+                renderTemples();
+                renderRestaurants();
+                renderStays();
+                renderGenericGrid(elements.shoppingGrid, currentData.shopping);
+                renderGenericGrid(elements.hangoutsGrid, currentData.hangouts);
+                renderTheatres();
+            };
+
+            const toggleLanguage = () => {
+                currentLanguage = currentLanguage === 'en' ? 'te' : 'en';
+                currentData = currentLanguage === 'en' ? tourismData_en : tourismData_te;
+                elements.langToggle.textContent = currentLanguage === 'en' ? 'తెలుగు' : 'English';
+                translatePage();
+            };
+
+            elements.langToggle.addEventListener('click', toggleLanguage);
+
+            new Typed('#animated-tagline', {
+                strings: [
+                    'The Jewel of the East Coast.',
+                    'Where Serene Beaches Meet Rolling Hills.',
+                    'A City of Destiny.',
+                    'Discover Coastal Charm and Vibrant Culture.'
+                ],
+                typeSpeed: 50,
+                backSpeed: 25,
+                backDelay: 2000,
+                loop: true,
+                smartBackspace: true
+            });
+
+            const renderPlaces = (searchTerm = '') => {
+                const activeCategory = document.querySelector('.tab-btn.active')?.dataset.category || 'All';
+                let filtered = currentData.places;
+                
+                // Corrected filtering logic
+                if (activeCategory !== 'All') {
+                    filtered = filtered.filter(p => p.category === activeCategory);
+                }
+                
+                if (searchTerm) {
+                    filtered = filtered.filter(p => p.name.toLowerCase().includes(searchTerm.toLowerCase()));
+                }
+                
+                elements.placesGrid.innerHTML = '';
+                elements.placesGrid.className = `grid grid-cols-1 md:grid-cols-2 gap-8 ${filtered.length >= 4 ? 'lg:grid-cols-4' : 'lg:grid-cols-3'}`;
+                if (filtered.length > 0) {
+                    filtered.forEach(item => elements.placesGrid.innerHTML += createCard(item));
+                } else {
+                    elements.placesGrid.innerHTML = `<p class="col-span-full text-center">No places found.</p>`;
+                }
+                addCardClickListeners();
+                lucide.createIcons();
+            };
+
+            const renderTemples = () => {
+                elements.templesGrid.innerHTML = '';
+                currentData.temples.forEach(item => elements.templesGrid.innerHTML += createCard(item, true));
+                addCardClickListeners();
+                lucide.createIcons();
+            };
+            
+            const renderRestaurants = () => {
+                elements.restaurantsContainer.innerHTML = '';
+                const categories = {
+                    [translations[currentLanguage].restaurant_cat_high]: currentData.restaurants.highRange,
+                    [translations[currentLanguage].restaurant_cat_mid]: currentData.restaurants.midRange,
+                    [translations[currentLanguage].restaurant_cat_low]: currentData.restaurants.affordable
+                };
+                for (const category in categories) {
+                    let categoryHtml = `<div class="mb-10"><h3 class="text-3xl font-heading text-slate-700 mb-8 text-center">${category}</h3><div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">`;
+                    categories[category].forEach(item => {
+                        categoryHtml += `
+                            <div class="bg-white rounded-xl shadow-md overflow-hidden border border-[--border-light] transform hover:-translate-y-2 transition-transform duration-300">
+                                <img src="${item.image}" alt="${item.name}" class="w-full h-56 object-cover">
+                                <div class="p-6">
+                                    <div class="flex justify-between items-start">
+                                        <h3 class="text-xl font-bold font-heading text-slate-800 mb-2">${item.name}</h3>
+                                        <div class="flex items-center gap-1 text-amber-500">
+                                            <i data-lucide="star" class="w-4 h-4 fill-current"></i>
+                                            <span class="font-bold text-sm">${item.rating}</span>
+                                        </div>
+                                    </div>
+                                    <p class="text-slate-600 mb-3">${item.shortDesc}</p>
+                                    <p class="text-sm font-semibold text-[--accent]">Specialty: ${item.special}</p>
+                                </div>
+                            </div>`;
+                    });
+                    categoryHtml += `</div></div>`;
+                    elements.restaurantsContainer.innerHTML += categoryHtml;
+                }
+                lucide.createIcons();
+            };
+
+            const renderGenericGrid = (gridElement, data) => {
+                gridElement.innerHTML = '';
+                data.forEach(item => {
+                    const card = `
+                        <div class="bg-white rounded-xl shadow-md overflow-hidden border border-[--border-light] transform hover:-translate-y-2 transition-transform duration-300">
+                            <img src="${item.image}" alt="${item.name}" class="w-full h-56 object-cover">
+                            <div class="p-6">
+                                <div class="flex justify-between items-start">
+                                    <h3 class="text-xl font-bold font-heading text-slate-800 mb-2">${item.name}</h3>
+                                    <div class="flex items-center gap-1 text-amber-500">
+                                        <i data-lucide="star" class="w-4 h-4 fill-current"></i>
+                                        <span class="font-bold text-sm">${item.rating}</span>
+                                    </div>
+                                </div>
+                                <p class="text-slate-600">${item.desc}</p>
+                                <a href="${item.gmapLink}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 mt-4 bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold py-2 px-4 rounded-lg transition duration-300 text-sm">
+                                    <i data-lucide="map-pin" class="w-4 h-4"></i>
+                                    <span data-lang-key="modal_view_on_map">${translations[currentLanguage].modal_view_on_map}</span>
+                                </a>
+                            </div>
+                        </div>`;
+                    gridElement.innerHTML += card;
+                });
+                lucide.createIcons();
+            };
+            
+            const renderTheatres = () => {
+                elements.theatresGrid.innerHTML = '';
+                currentData.theatres.forEach(theatre => {
+                    const card = `
+                        <a href="${theatre.gmapLink}" target="_blank" rel="noopener noreferrer" class="bg-white p-5 rounded-xl shadow-md border border-gray-200 flex items-center gap-4 transition hover:shadow-lg hover:-translate-y-1 hover:border-[--accent]">
+                            <i data-lucide="film" class="w-8 h-8 text-[--accent] flex-shrink-0"></i>
+                            <h3 class="text-lg font-bold font-heading text-slate-800">${theatre.name}</h3>
+                            <i data-lucide="arrow-up-right" class="w-5 h-5 text-gray-400 ml-auto"></i>
+                        </a>`;
+                    elements.theatresGrid.innerHTML += card;
+                });
+                lucide.createIcons();
+            };
+
+            const renderStays = () => {
+                elements.staysGrid.innerHTML = '';
+                currentData.stays.forEach((item, index) => {
+                    const key = ['stays_luxury', 'stays_boutique', 'stays_budget'][index];
+                    const card = `
+                        <div class="bg-white p-6 rounded-xl shadow-md border-t-4 border-[--accent] transform hover:-translate-y-2 transition-transform duration-300">
+                             <div class="flex justify-between items-start">
+                                <div>
+                                    <i data-lucide="${item.icon}" class="w-10 h-10 text-[--accent] mb-4"></i>
+                                    <h3 class="text-2xl font-bold font-heading text-slate-800 mb-3">${translations[currentLanguage][key]}</h3>
+                                </div>
+                            </div>
+                            <ul class="text-slate-600 space-y-2 mt-2">
+                                ${item.examples.map(ex => `
+                                    <li class="flex justify-between items-center">
+                                        <span>- ${ex.name}</span>
+                                        <div class="flex items-center gap-1 text-amber-500 text-sm font-bold">
+                                            <i data-lucide="star" class="w-4 h-4 fill-current"></i>
+                                            <span>${ex.rating}</span>
+                                        </div>
+                                    </li>`).join('')}
+                            </ul>
+                        </div>`;
+                    elements.staysGrid.innerHTML += card;
+                });
+                lucide.createIcons();
+            };
+            
+            const renderGallery = () => {
+                elements.galleryGrid.addEventListener('click', e => {
+                    const item = e.target.closest('.gallery-item');
+                    if (item) {
+                       const imgSrc = item.querySelector('img').src;
+                       const imgAlt = item.querySelector('img').alt;
+                       showGalleryModal(imgSrc, imgAlt);
+                    }
+                });
+            };
+
+            const createCard = (item, isTemple = false) => `
+                <div class="bg-white rounded-xl shadow-md overflow-hidden transform hover:-translate-y-2 transition-all duration-300 cursor-pointer group border border-[--border-light]" data-name="${item.name}">
+                    <div class="relative overflow-hidden">
+                        <img src="${item.image}" alt="${item.name}" class="w-full ${isTemple ? 'h-48' : 'h-56'} object-cover transition-transform duration-300 group-hover:scale-110">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent"></div>
+                        <div class="absolute bottom-4 left-4 text-white">
+                            <h3 class="text-xl font-bold font-heading">${item.name}</h3>
+                        </div>
+                        <div class="absolute top-4 right-4 bg-black/50 text-white px-2 py-1 rounded-full text-xs font-bold flex items-center gap-1">
+                            <i data-lucide="star" class="w-3 h-3 fill-current text-amber-400"></i>
+                            <span>${item.rating}</span>
+                        </div>
+                    </div>
+                    <div class="p-5">
+                        <p class="text-slate-600 text-sm mb-3">${item.history.substring(0, 70)}...</p>
+                        <span class="text-sm font-semibold text-[--accent]" data-lang-key="modal_learn_more">${translations[currentLanguage].modal_learn_more}</span>
+                    </div>
+                </div>`;
+
+            const setupTabs = () => {
+                elements.tabsContainer.innerHTML = '';
+                const categories_en = ['All', ...new Set(tourismData_en.places.map(p => p.category))];
+                const category_keys = ['category_all', 'category_beaches', 'category_hills', 'category_museums', 'category_nature'];
+                
+                categories_en.forEach((category_en, index) => {
+                    const button = document.createElement('button');
+                    const langKey = category_keys[index];
+                    button.textContent = translations[currentLanguage][langKey];
+                    button.className = 'tab-btn px-4 py-2 text-lg font-medium transition';
+                    if (category_en === 'All') button.classList.add('active');
+                    button.dataset.category = category_en;
+                    elements.tabsContainer.appendChild(button);
+                });
+
+                elements.tabsContainer.addEventListener('click', e => {
+                    if (e.target.classList.contains('tab-btn')) {
+                        document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+                        e.target.classList.add('active');
+                        renderPlaces(elements.searchBar.value);
+                    }
+                });
+            };
+
+           const showDetailsModal = (itemName) => {
+                const item = [...currentData.places, ...currentData.temples].find(p => p.name === itemName);
+                if (!item) return;
+
+                const nearby = currentData.places.filter(p => p.name !== item.name && Math.abs(p.coords[0] - item.coords[0]) < 0.05 && Math.abs(p.coords[1] - item.coords[1]) < 0.05).slice(0, 3).map(p => p.name).join(', ');
+
+                elements.modal.innerHTML = `
+                    <div class="bg-white rounded-lg shadow-2xl w-full max-w-3xl max-h-[90vh] overflow-y-auto modal-content transform scale-95 opacity-0">
+                        <img src="${item.image}" alt="${item.name}" class="w-full h-72 object-cover rounded-t-lg">
+                        <div class="p-8">
+                            <div class="flex justify-between items-start mb-4">
+                                <h2 class="text-4xl font-heading text-slate-800">${item.name}</h2>
+                                <button class="close-modal-btn text-gray-400 hover:text-gray-800 text-4xl leading-none">×</button>
+                            </div>
+                            <div class="space-y-5 text-slate-600">
+                                ${Object.entries(item).filter(([key]) => ['history', 'attractions', 'accessibility', 'accommodation', 'amenities', 'activities'].includes(key)).map(([key, value]) => `
+                                    <div>
+                                        <h3 class="text-lg font-bold font-heading text-slate-700 mb-1">${translations[currentLanguage]['modal_' + key] || key}</h3>
+                                        <p>${value}</p>
+                                    </div>
+                                `).join('')}
+                                <div><h3 class="text-lg font-bold font-heading text-slate-700 mb-1" data-lang-key="modal_nearby">${translations[currentLanguage].modal_nearby}</h3><p>${nearby || 'No major attractions nearby.'}</p></div>
+                            </div>
+                            <div class="mt-8">
+                                <a href="${item.gmapLink}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-2 bg-[--accent] hover:bg-[--accent-hover] text-white font-bold py-2 px-6 rounded-lg transition duration-300">
+                                    <i data-lucide="map-pin" class="w-5 h-5"></i> <span data-lang-key="modal_view_on_map">${translations[currentLanguage].modal_view_on_map}</span>
+                                </a>
+                            </div>
+                        </div>
+                    </div>`;
+                openModal();
+            };
+
+            const showGalleryModal = (src, alt) => {
+                elements.modal.innerHTML = `
+                    <div class="relative modal-content transform scale-95 opacity-0">
+                        <img src="${src}" alt="${alt}" class="max-w-[90vw] max-h-[85vh] rounded-lg shadow-xl">
+                        <button class="close-modal-btn absolute -top-3 -right-3 bg-white rounded-full p-1 text-slate-800 w-8 h-8 flex items-center justify-center text-xl">×</button>
+                    </div>`;
+                openModal();
+            };
+            
+            const showWeatherModal = () => {
+                const forecast = [
+                    { day: 'Mon', temp: 30, icon: '02d' },
+                    { day: 'Tue', temp: 31, icon: '03d' },
+                    { day: 'Wed', temp: 29, icon: '10d' },
+                    { day: 'Thu', temp: 32, icon: '01d' },
+                    { day: 'Fri', temp: 31, icon: '04d' },
+                ];
+                elements.modal.innerHTML = `
+                    <div class="bg-white rounded-lg shadow-2xl p-6 modal-content transform scale-95 opacity-0">
+                        <div class="flex justify-between items-center mb-4">
+                            <h3 class="text-xl font-bold font-heading text-slate-800">5-Day Forecast</h3>
+                            <button class="close-modal-btn text-gray-400 hover:text-gray-800 text-4xl leading-none">×</button>
+                        </div>
+                        <div class="flex justify-around text-center">
+                            ${forecast.map(d => `
+                                <div>
+                                    <p class="font-semibold">${d.day}</p>
+                                    <img src="https://openweathermap.org/img/wn/${d.icon}.png" alt="weather" class="mx-auto">
+                                    <p>${d.temp}°C</p>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>`;
+                openModal();
+            };
+
+            const openModal = () => {
+                elements.modal.querySelector('.close-modal-btn').addEventListener('click', hideModal);
+                lucide.createIcons();
+                elements.modal.classList.remove('hidden');
+                setTimeout(() => {
+                    elements.modal.classList.remove('opacity-0');
+                    elements.modal.querySelector('.modal-content').classList.remove('scale-95', 'opacity-0');
+                }, 10);
+            };
+
+            const hideModal = () => {
+                elements.modal.querySelector('.modal-content').classList.add('scale-95', 'opacity-0');
+                elements.modal.classList.add('opacity-0');
+                setTimeout(() => elements.modal.classList.add('hidden'), 300);
+            };
+            
+            const addCardClickListeners = () => document.querySelectorAll('[data-name]').forEach(card => card.addEventListener('click', e => showDetailsModal(e.currentTarget.dataset.name)));
+            elements.modal.addEventListener('click', e => { if (e.target === elements.modal) hideModal(); });
+            elements.weatherWidget.addEventListener('click', showWeatherModal);
+
+            elements.generateItineraryBtn.addEventListener('click', () => {
+                const duration = document.getElementById('trip-duration').value;
+                const interests = Array.from(document.querySelectorAll('#planner input[type="checkbox"]:checked')).map(cb => cb.value);
+                const lang = currentLanguage;
+                let itinerary = `<div id="itinerary-output-printable"><h3 class="text-3xl font-heading mb-6">${translations[lang]['itinerary_your_plan'].replace('{days}', duration)}</h3>`;
+                const listStyle = 'list-disc list-inside space-y-2';
+                if (duration >= 1) {
+                    itinerary += `<h4 class="font-bold text-xl font-heading mt-4 mb-2">${translations[lang]['itinerary_day_1_title']}</h4><ul class="${listStyle}">`;
+                    if (interests.includes('Beaches')) itinerary += `<li>${translations[lang]['itinerary_day_1_beach']}</li>`;
+                    if (interests.includes('History')) itinerary += `<li>${translations[lang]['itinerary_day_1_history']}</li>`;
+                    itinerary += `<li>${translations[lang]['itinerary_day_1_evening']}</li></ul>`;
+                }
+                if (duration >= 2) {
+                    itinerary += `<h4 class="font-bold text-xl font-heading mt-6 mb-2">${translations[lang]['itinerary_day_2_title']}</h4><ul class="${listStyle}">`;
+                    if (interests.includes('Nature')) itinerary += `<li>${translations[lang]['itinerary_day_2_nature']}</li>`;
+                    if (interests.includes('Beaches')) itinerary += `<li>${translations[lang]['itinerary_day_2_beach']}</li>`;
+                    itinerary += `<li>${translations[lang]['itinerary_day_2_evening']}</li></ul>`;
+                }
+                if (duration >= 3) {
+                     itinerary += `<h4 class="font-bold text-xl font-heading mt-6 mb-2">${translations[lang]['itinerary_day_3_title']}</h4><ul class="${listStyle}">`;
+                     if (interests.includes('History')) itinerary += `<li>${translations[lang]['itinerary_day_3_history']}</li>`;
+                     itinerary += `<li>${translations[lang]['itinerary_day_3_afternoon']}</li>`;
+                     if (interests.includes('Beaches')) itinerary += `<li>${translations[lang]['itinerary_day_3_evening']}</li></ul>`;
+                }
+                itinerary += `</div><button id="print-itinerary-btn" class="mt-8 bg-gray-600 hover:bg-gray-700 text-white px-5 py-2 rounded-md transition">${translations[lang]['itinerary_print']}</button>`;
+                elements.itineraryOutput.innerHTML = itinerary;
+                elements.itineraryOutput.classList.remove('hidden');
+                document.getElementById('print-itinerary-btn').addEventListener('click', () => window.print());
+            });
+
+            const initTripPlannerMap = () => {
+                const map = L.map('trip-planner-map').setView([17.72, 83.3], 12);
+                L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+                    attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors © <a href="https://carto.com/attributions">CARTO</a>'
+                }).addTo(map);
+                
+                const allLocations = [...currentData.places, ...currentData.temples];
+                allLocations.forEach(loc => {
+                    if (loc.coords) {
+                        L.marker(loc.coords).addTo(map)
+                            .bindPopup(`<b>${loc.name}</b><br>${loc.history.substring(0,50)}...`);
+                    }
+                });
+            };
+
+            const fetchWeather = async () => {
+                const weatherData = { main: { temp: 29 }, weather: [{ description: 'scattered clouds', icon: '03d' }] };
+                elements.weatherWidget.innerHTML = `
+                    <h4 class="font-bold text-lg">Visakhapatnam</h4>
+                    <div class="flex items-center">
+                        <img src="https://openweathermap.org/img/wn/${weatherData.weather[0].icon}.png" alt="weather icon" class="w-12 h-12 -ml-2">
+                        <p class="text-2xl font-bold">${Math.round(weatherData.main.temp)}°C</p>
+                        <p class="ml-3 capitalize text-sm">${weatherData.weather[0].description}</p>
+                    </div>`;
+            };
+            
+            elements.searchBar.addEventListener('input', (e) => renderPlaces(e.target.value));
+            
+            elements.themeToggle.addEventListener('click', () => {
+                const isDark = document.documentElement.classList.toggle('dark');
+                const icon = isDark ? 'sun' : 'moon';
+                elements.themeToggle.innerHTML = `<i data-lucide="${icon}"></i>`;
+                lucide.createIcons();
+            });
+            
+            setInterval(() => {
+                elements.liveClock.textContent = new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: false });
+            }, 1000);
+
+            elements.calculateBudgetBtn.addEventListener('click', () => {
+                const days = parseInt(document.getElementById('budget-days').value) || 1;
+                const people = parseInt(document.getElementById('budget-people').value) || 1;
+                const style = document.getElementById('travel-style').value;
+                const lang = currentLanguage;
+                
+                const costs = {
+                    budget: { accommodation: 800, food: 600, transport: 300, activities: 200 },
+                    mid: { accommodation: 2500, food: 1200, transport: 600, activities: 500 },
+                    luxury: { accommodation: 6000, food: 2500, transport: 1200, activities: 1500 }
+                };
+                
+                const dailyPerPerson = costs[style];
+                const totalAccommodation = (dailyPerPerson.accommodation / 2) * people * days;
+                const totalFood = dailyPerPerson.food * people * days;
+                const totalTransport = dailyPerPerson.transport * people * days;
+                const totalActivities = dailyPerPerson.activities * people * days;
+                const grandTotal = totalAccommodation + totalFood + totalTransport + totalActivities;
+
+                elements.budgetResult.innerHTML = `
+                    <div class="border-t border-[--border-light] pt-6">
+                        <h3 class="text-2xl font-heading mb-4 text-center">${translations[lang]['budget_breakdown']}</h3>
+                        <div class="space-y-3 text-lg">
+                            <div class="flex justify-between"><span><i data-lucide="bed-double" class="inline-block w-5 h-5 mr-2 text-[--accent]"></i>${translations[lang]['budget_accommodation']}</span> <span class="font-semibold">₹${totalAccommodation.toLocaleString('en-IN')}</span></div>
+                            <div class="flex justify-between"><span><i data-lucide="utensils-crossed" class="inline-block w-5 h-5 mr-2 text-[--accent]"></i>${translations[lang]['budget_food']}</span> <span class="font-semibold">₹${totalFood.toLocaleString('en-IN')}</span></div>
+                            <div class="flex justify-between"><span><i data-lucide="bus" class="inline-block w-5 h-5 mr-2 text-[--accent]"></i>${translations[lang]['budget_transport']}</span> <span class="font-semibold">₹${totalTransport.toLocaleString('en-IN')}</span></div>
+                            <div class="flex justify-between"><span><i data-lucide="camera" class="inline-block w-5 h-5 mr-2 text-[--accent]"></i>${translations[lang]['budget_activities']}</span> <span class="font-semibold">₹${totalActivities.toLocaleString('en-IN')}</span></div>
+                        </div>
+                        <div class="mt-6 pt-4 border-t-2 border-dashed border-[--border-light] text-center">
+                            <p class="text-xl">${translations[lang]['budget_grand_total'].replace('{people}', people).replace('{days}', days)}</p>
+                            <p class="text-4xl font-bold font-heading text-slate-800 mt-2">₹${grandTotal.toLocaleString('en-IN')}</p>
+                        </div>
+                    </div>`;
+                elements.budgetResult.classList.remove('hidden');
+                lucide.createIcons();
+            });
+
+            // --- INITIALIZATION ---
+            translatePage(); // Initial render in English
+            initTripPlannerMap();
+            fetchWeather();
+            renderGallery();
+            lucide.createIcons();
+
+            document.getElementById('mobile-menu-button').addEventListener('click', () => document.getElementById('mobile-menu').classList.toggle('hidden'));
+            
+            const backToTopButton = document.getElementById('back-to-top');
+            window.addEventListener('scroll', () => {
+                window.scrollY > 300 ? backToTopButton.classList.remove('opacity-0') : backToTopButton.classList.add('opacity-0');
+            });
+            backToTopButton.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+
+            const sections = document.querySelectorAll('.fade-in-section');
+            const observer = new IntersectionObserver(entries => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) entry.target.classList.add('is-visible');
+                });
+            }, { threshold: 0.1 });
+            sections.forEach(section => observer.observe(section));
+        });
+    </script>
+</body>
+</html>
